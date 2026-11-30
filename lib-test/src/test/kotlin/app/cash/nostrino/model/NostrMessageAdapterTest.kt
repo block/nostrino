@@ -16,22 +16,33 @@
 
 package app.cash.nostrino.model
 
+import app.cash.nostrino.message.relay.AuthChallenge
 import app.cash.nostrino.message.relay.CommandResult
 import app.cash.nostrino.message.relay.EndOfStoredEvents
 import app.cash.nostrino.message.relay.EventMessage
 import app.cash.nostrino.message.relay.Notice
+import app.cash.nostrino.message.relay.MachinePrefix
 import app.cash.nostrino.message.relay.RelayMessage
+import app.cash.nostrino.message.relay.SubscriptionClosed
+import app.cash.nostrino.model.ArbEvent.arbAuthChallenge
 import app.cash.nostrino.model.ArbEvent.arbCommandResult
 import app.cash.nostrino.model.ArbEvent.arbEndOfStoredEvents
 import app.cash.nostrino.model.ArbEvent.arbEvent
 import app.cash.nostrino.model.ArbEvent.arbEventMessage
 import app.cash.nostrino.model.ArbEvent.arbNotice
 import app.cash.nostrino.model.ArbEvent.arbRelayMessage
+import app.cash.nostrino.model.ArbEvent.arbSubscriptionClosed
+import app.cash.nostrino.model.ArbEvent.arbSubscriptionId
 import app.cash.nostrino.model.ArbEvent.moshi
 import app.cash.nostrino.model.Event
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.enum
+import io.kotest.property.arbitrary.next
+import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
 
 class NostrMessageAdapterTest : StringSpec({
@@ -60,6 +71,44 @@ class NostrMessageAdapterTest : StringSpec({
       val json = adapter.toJson(it)
       json shouldStartWith """["NOTICE","""
       adapter.fromJson(json) shouldBe it
+    }
+  }
+
+  "can serde auth challenges" {
+    val adapter = moshi.adapter(AuthChallenge::class.java)
+    checkAll(arbAuthChallenge) {
+      val json = adapter.toJson(it)
+      json shouldStartWith """["AUTH","""
+      adapter.fromJson(json) shouldBe it
+    }
+  }
+
+  "can serde subscription closed" {
+    val adapter = moshi.adapter(SubscriptionClosed::class.java)
+    checkAll(arbSubscriptionClosed) {
+      val json = adapter.toJson(it)
+      json shouldStartWith """["CLOSED","${it.subscriptionId}","""
+      adapter.fromJson(json) shouldBe it
+    }
+  }
+
+  "skips relay messages of an unknown type" {
+    val adapter = moshi.adapter(RelayMessage::class.java)
+    adapter.fromJson("""["COUNT","${arbSubscriptionId.next()}",{"count":3}]""").shouldBeNull()
+  }
+
+  "parses the machine-readable prefix of OK and CLOSED messages" {
+    checkAll(Arb.enum<MachinePrefix>(), Arb.string()) { prefix, reason ->
+      val message = "${prefix.code}: $reason"
+      CommandResult(arbCommandResult.next().eventId, false, message).prefix shouldBe prefix
+      SubscriptionClosed(arbSubscriptionId.next(), message).prefix shouldBe prefix
+    }
+  }
+
+  "has no machine-readable prefix for a message without a known one" {
+    listOf(null, "", "no prefix here", "unknown: reason", "duplicate already have it").forEach {
+      CommandResult(arbCommandResult.next().eventId, true, it).prefix.shouldBeNull()
+      it?.let { message -> SubscriptionClosed(arbSubscriptionId.next(), message).prefix.shouldBeNull() }
     }
   }
 

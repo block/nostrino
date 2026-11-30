@@ -20,10 +20,12 @@ package app.cash.nostrino.model
 import app.cash.nostrino.ArbPrimitive
 import app.cash.nostrino.ArbPrimitive.arbByteString32
 import app.cash.nostrino.ArbPrimitive.arbUUID
+import app.cash.nostrino.message.relay.AuthChallenge
 import app.cash.nostrino.message.relay.CommandResult
 import app.cash.nostrino.message.relay.EndOfStoredEvents
 import app.cash.nostrino.message.relay.EventMessage
 import app.cash.nostrino.message.relay.Notice
+import app.cash.nostrino.message.relay.SubscriptionClosed
 import app.cash.nostrino.protocol.serde.NostrJson
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.bind
@@ -76,6 +78,10 @@ object ArbEvent {
   val arbSubscriptionId = arbUUID.map { it.toString() }
   val arbEndOfStoredEvents = arbSubscriptionId.map { EndOfStoredEvents(it) }
   val arbNotice = Arb.string().map { Notice(it) }
+  val arbAuthChallenge = Arb.string().map { AuthChallenge(it) }
+  val arbSubscriptionClosed = Arb.bind(arbSubscriptionId, Arb.string()) { id, message ->
+    SubscriptionClosed(id, message)
+  }
   val arbCommandResult = Arb.bind(
     arbByteString32,
     Arb.boolean(),
@@ -93,6 +99,8 @@ object ArbEvent {
     arbEndOfStoredEvents,
     arbCommandResult,
     arbEventMessage,
-    arbNotice
+    arbNotice,
+    arbAuthChallenge,
+    arbSubscriptionClosed
   )
 }

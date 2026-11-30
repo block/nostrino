@@ -71,7 +71,7 @@ val buildImage by tasks.creating(DockerBuildImage::class) {
 }
 
 val createContainer by tasks.creating(DockerCreateContainer::class) {
-  onlyIf { !relayIsRunning() }
+  onlyIf { !relayIsRunning(7707) }
   dependsOn(buildImage)
   targetImageId(buildImage.imageId)
   containerName.set("nostr-relay")
@@ -80,18 +80,34 @@ val createContainer by tasks.creating(DockerCreateContainer::class) {
 }
 
 val startContainer by tasks.creating(DockerStartContainer::class) {
-  onlyIf { !relayIsRunning() }
+  onlyIf { !relayIsRunning(7707) }
   dependsOn(createContainer)
   targetContainerId(createContainer.containerId)
 }
 
-tasks.withType<Test>().configureEach {
-  dependsOn(startContainer)
+val createAuthContainer by tasks.creating(DockerCreateContainer::class) {
+  onlyIf { !relayIsRunning(7710) }
+  dependsOn(buildImage)
+  targetImageId(buildImage.imageId)
+  containerName.set("nostr-relay-nip42")
+  hostConfig.portBindings.set(listOf("7710:8080"))
+  hostConfig.binds.put(file("nip42-relay.toml").absolutePath, "/usr/src/app/config.toml")
+  hostConfig.autoRemove.set(true)
 }
 
-fun relayIsRunning() =
+val startAuthContainer by tasks.creating(DockerStartContainer::class) {
+  onlyIf { !relayIsRunning(7710) }
+  dependsOn(createAuthContainer)
+  targetContainerId(createAuthContainer.containerId)
+}
+
+tasks.withType<Test>().configureEach {
+  dependsOn(startContainer, startAuthContainer)
+}
+
+fun relayIsRunning(port: Int) =
   try {
-    val s = ServerSocket(7707)
+    val s = ServerSocket(port)
     s.close()
     false
   } catch (_: java.io.IOException) {

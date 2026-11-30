@@ -19,5 +19,6 @@ package app.cash.nostrino.protocol.serde
 enum class ClientMessageType {
   EVENT,
   REQ,
-  CLOSE
+  CLOSE,
+  AUTH
 }

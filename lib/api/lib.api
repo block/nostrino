@@ -301,6 +301,17 @@ public final class app/cash/nostrino/message/NostrMessageAdapter$Companion {
 	public final fun getMoshi ()Lcom/squareup/moshi/Moshi;
 }
 
+public final class app/cash/nostrino/message/relay/AuthChallenge : app/cash/nostrino/message/relay/RelayMessage {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapp/cash/nostrino/message/relay/AuthChallenge;
+	public static synthetic fun copy$default (Lapp/cash/nostrino/message/relay/AuthChallenge;Ljava/lang/String;ILjava/lang/Object;)Lapp/cash/nostrino/message/relay/AuthChallenge;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChallenge ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class app/cash/nostrino/message/relay/CommandResult : app/cash/nostrino/message/relay/RelayMessage {
 	public fun <init> (Lokio/ByteString;ZLjava/lang/String;)V
 	public final fun component1 ()Lokio/ByteString;
@@ -311,6 +322,7 @@ public final class app/cash/nostrino/message/relay/CommandResult : app/cash/nost
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEventId ()Lokio/ByteString;
 	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPrefix ()Lapp/cash/nostrino/message/relay/MachinePrefix;
 	public final fun getSuccess ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -340,6 +352,27 @@ public final class app/cash/nostrino/message/relay/EventMessage : app/cash/nostr
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class app/cash/nostrino/message/relay/MachinePrefix : java/lang/Enum {
+	public static final field AuthRequired Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field Blocked Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field Companion Lapp/cash/nostrino/message/relay/MachinePrefix$Companion;
+	public static final field Duplicate Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field Error Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field Invalid Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field Mute Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field Pow Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field RateLimited Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static final field Restricted Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public static fun values ()[Lapp/cash/nostrino/message/relay/MachinePrefix;
+}
+
+public final class app/cash/nostrino/message/relay/MachinePrefix$Companion {
+	public final fun of (Ljava/lang/String;)Lapp/cash/nostrino/message/relay/MachinePrefix;
+}
+
 public final class app/cash/nostrino/message/relay/Notice : app/cash/nostrino/message/relay/RelayMessage {
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -352,6 +385,20 @@ public final class app/cash/nostrino/message/relay/Notice : app/cash/nostrino/me
 }
 
 public abstract interface class app/cash/nostrino/message/relay/RelayMessage {
+}
+
+public final class app/cash/nostrino/message/relay/SubscriptionClosed : app/cash/nostrino/message/relay/RelayMessage {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lapp/cash/nostrino/message/relay/SubscriptionClosed;
+	public static synthetic fun copy$default (Lapp/cash/nostrino/message/relay/SubscriptionClosed;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lapp/cash/nostrino/message/relay/SubscriptionClosed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPrefix ()Lapp/cash/nostrino/message/relay/MachinePrefix;
+	public final fun getSubscriptionId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class app/cash/nostrino/model/AmountTag : app/cash/nostrino/model/Tag {
@@ -943,6 +990,7 @@ public final class app/cash/nostrino/model/ZapRequest$Companion {
 }
 
 public final class app/cash/nostrino/protocol/serde/ClientMessageType : java/lang/Enum {
+	public static final field AUTH Lapp/cash/nostrino/protocol/serde/ClientMessageType;
 	public static final field CLOSE Lapp/cash/nostrino/protocol/serde/ClientMessageType;
 	public static final field EVENT Lapp/cash/nostrino/protocol/serde/ClientMessageType;
 	public static final field REQ Lapp/cash/nostrino/protocol/serde/ClientMessageType;
@@ -974,6 +1022,8 @@ public final class app/cash/nostrino/protocol/serde/PrimitiveAdapter {
 
 public final class app/cash/nostrino/protocol/serde/RelayMessageAdapter {
 	public fun <init> ()V
+	public final fun authChallengeFromJson (Lcom/squareup/moshi/JsonReader;)Lapp/cash/nostrino/message/relay/AuthChallenge;
+	public final fun authChallengeToJson (Lapp/cash/nostrino/message/relay/AuthChallenge;)Ljava/util/List;
 	public final fun commandResultFromJson (Lcom/squareup/moshi/JsonReader;)Lapp/cash/nostrino/message/relay/CommandResult;
 	public final fun commandResultToJson (Lapp/cash/nostrino/message/relay/CommandResult;)Ljava/util/List;
 	public final fun eoseFromJson (Lcom/squareup/moshi/JsonReader;)Lapp/cash/nostrino/message/relay/EndOfStoredEvents;
@@ -984,9 +1034,13 @@ public final class app/cash/nostrino/protocol/serde/RelayMessageAdapter {
 	public final fun noticeToJson (Lapp/cash/nostrino/message/relay/Notice;)Ljava/util/List;
 	public final fun relayMessageFromJson (Lcom/squareup/moshi/JsonReader;Lcom/squareup/moshi/JsonAdapter;Lcom/squareup/moshi/JsonAdapter;Lcom/squareup/moshi/JsonAdapter;Lcom/squareup/moshi/JsonAdapter;)Lapp/cash/nostrino/message/relay/RelayMessage;
 	public final fun relayMessageToJson (Lapp/cash/nostrino/message/relay/RelayMessage;)Ljava/util/List;
+	public final fun subscriptionClosedFromJson (Lcom/squareup/moshi/JsonReader;)Lapp/cash/nostrino/message/relay/SubscriptionClosed;
+	public final fun subscriptionClosedToJson (Lapp/cash/nostrino/message/relay/SubscriptionClosed;)Ljava/util/List;
 }
 
 public final class app/cash/nostrino/protocol/serde/RelayMessageType : java/lang/Enum {
+	public static final field AUTH Lapp/cash/nostrino/protocol/serde/RelayMessageType;
+	public static final field CLOSED Lapp/cash/nostrino/protocol/serde/RelayMessageType;
 	public static final field EOSE Lapp/cash/nostrino/protocol/serde/RelayMessageType;
 	public static final field EVENT Lapp/cash/nostrino/protocol/serde/RelayMessageType;
 	public static final field NOTICE Lapp/cash/nostrino/protocol/serde/RelayMessageType;
