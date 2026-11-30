@@ -3,6 +3,13 @@
 
 ## [Unreleased]
 
+### Added
+* `AuthChallenge` and `SubscriptionClosed` relay messages, for NIP-42 `AUTH` and NIP-01 `CLOSED`, and `ClientMessageType.AUTH` (Jem Mawson)
+* `CommandResult.prefix` and `SubscriptionClosed.prefix` parse the machine-readable prefix of the relay's reason, such as `auth-required` or `rate-limited` (Jem Mawson)
+
+### Fixed
+* `RelayClient` no longer drops its connection when a relay sends `AUTH`, `CLOSED` or a message type Nostrino does not know. Unknown types are logged and skipped (Jem Mawson)
+
 ## [0.0.12] - 2026-11-30
 
 ### Added

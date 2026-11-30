@@ -18,6 +18,7 @@
 package app.cash.nostrino.client
 
 import app.cash.nostrino.crypto.SecKeyGenerator
+import app.cash.nostrino.message.relay.AuthChallenge
 import app.cash.nostrino.model.ArbEventContent.arbReaction
 import app.cash.nostrino.model.ArbEventContent.arbTextNote
 import app.cash.nostrino.model.ArbEventContent.arbUserMetaData
@@ -31,10 +32,13 @@ import io.kotest.assertions.fail
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotBeEmpty
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.set
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class RelayClientTest : StringSpec({
@@ -57,6 +61,25 @@ class RelayClientTest : StringSpec({
         }
         expectNoEvents()
       }
+
+      stop()
+    }
+  }
+
+  "stays connected to a relay that sends an AUTH challenge" {
+    val sec = SecKeyGenerator().generate()
+    val event = arbTextNote.next().sign(sec)
+
+    with(RelayClient("ws://localhost:7710")) {
+      start()
+      subscribe(Filter.userNotes(sec.pubKey))
+      send(event)
+
+      notes.test {
+        awaitItem() shouldBe event
+      }
+      relayMessages.filterIsInstance<AuthChallenge>().first().challenge.shouldNotBeEmpty()
+      connectionState.value shouldBe ConnectionState.Connected
 
       stop()
     }

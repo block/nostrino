@@ -20,5 +20,7 @@ enum class RelayMessageType {
   EOSE,
   OK,
   EVENT,
-  NOTICE
+  NOTICE,
+  AUTH,
+  CLOSED
 }

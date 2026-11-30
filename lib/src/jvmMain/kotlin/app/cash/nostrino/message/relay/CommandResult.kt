@@ -26,4 +26,6 @@ data class CommandResult(
   val eventId: ByteString,
   val success: Boolean,
   val message: String?
-) : RelayMessage
+) : RelayMessage {
+  val prefix: MachinePrefix? get() = MachinePrefix.of(message)
+}

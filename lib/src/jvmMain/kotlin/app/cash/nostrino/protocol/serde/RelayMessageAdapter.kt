@@ -16,11 +16,13 @@
 
 package app.cash.nostrino.protocol.serde
 
+import app.cash.nostrino.message.relay.AuthChallenge
 import app.cash.nostrino.message.relay.CommandResult
 import app.cash.nostrino.message.relay.EndOfStoredEvents
 import app.cash.nostrino.message.relay.EventMessage
 import app.cash.nostrino.message.relay.Notice
 import app.cash.nostrino.message.relay.RelayMessage
+import app.cash.nostrino.message.relay.SubscriptionClosed
 import app.cash.nostrino.model.Event
 import com.squareup.moshi.FromJson
 import com.squareup.moshi.JsonAdapter
@@ -37,17 +39,21 @@ class RelayMessageAdapter {
     commandDelegate: JsonAdapter<CommandResult>,
     noticeDelegate: JsonAdapter<Notice>,
     eventDelegate: JsonAdapter<EventMessage>
-  ): RelayMessage {
+  ): RelayMessage? {
     val peekyReader = reader.peekJson()
     peekyReader.beginArray()
     val messageTypeString = peekyReader.nextString()
-    val messageType = runCatching { RelayMessageType.valueOf(messageTypeString) }
-      .getOrElse { error("Unsupported message type: $messageTypeString") }
-    return when (messageType) {
+    return when (RelayMessageType.values().find { it.name == messageTypeString }) {
       RelayMessageType.EOSE -> eoseDelegate.fromJson(reader)!!
       RelayMessageType.OK -> commandDelegate.fromJson(reader)!!
       RelayMessageType.EVENT -> eventDelegate.fromJson(reader)!!
       RelayMessageType.NOTICE -> noticeDelegate.fromJson(reader)!!
+      RelayMessageType.AUTH -> authChallengeFromJson(reader)
+      RelayMessageType.CLOSED -> subscriptionClosedFromJson(reader)
+      null -> {
+        reader.skipValue()
+        null
+      }
     }
   }
 
@@ -57,6 +63,8 @@ class RelayMessageAdapter {
     is EventMessage -> eventMessageToJson(message)
     is Notice -> noticeToJson(message)
     is EndOfStoredEvents -> eoseToJson(message)
+    is AuthChallenge -> authChallengeToJson(message)
+    is SubscriptionClosed -> subscriptionClosedToJson(message)
     else -> error("Unsupported message type: ${message::class.qualifiedName}")
   }
 
@@ -100,6 +108,31 @@ class RelayMessageAdapter {
 
   @ToJson
   fun noticeToJson(notice: Notice) = listOf(RelayMessageType.NOTICE.name, notice.message)
+
+  @FromJson
+  fun authChallengeFromJson(reader: JsonReader): AuthChallenge {
+    reader.beginArray()
+    require(reader.nextString() == RelayMessageType.AUTH.name)
+    val challenge = AuthChallenge(reader.nextString())
+    reader.endArray()
+    return challenge
+  }
+
+  @ToJson
+  fun authChallengeToJson(challenge: AuthChallenge) = listOf(RelayMessageType.AUTH.name, challenge.challenge)
+
+  @FromJson
+  fun subscriptionClosedFromJson(reader: JsonReader): SubscriptionClosed {
+    reader.beginArray()
+    require(reader.nextString() == RelayMessageType.CLOSED.name)
+    val closed = SubscriptionClosed(reader.nextString(), reader.nextString())
+    reader.endArray()
+    return closed
+  }
+
+  @ToJson
+  fun subscriptionClosedToJson(closed: SubscriptionClosed) =
+    listOf(RelayMessageType.CLOSED.name, closed.subscriptionId, closed.message)
 
   @FromJson
   fun eventMessageFromJson(

@@ -150,6 +150,8 @@ Nostrino follows the **Sociable Unit Testing** approach for comprehensive, resil
 - **Test Names**: Use string literals for readable test names (StringSpec style)
 - **Integration Tests**: Use the Docker relays that start before the tests that need them:
   - nostr-rs-relay at `ws://localhost:7707`, started by `lib-test`, for NIP-01 websocket traffic
+  - a second nostr-rs-relay with NIP-42 auth enabled at `ws://localhost:7710`, also started by `lib-test`, which sends
+    an `AUTH` challenge on connect
   - the Buzz relay (`ghcr.io/block/buzz`, with Postgres and Redis, from `buzz/buzz-relay.compose.yml`), started by `buzz`, at
     `http://localhost:7708`, for Buzz's HTTP API
   - a second Buzz relay from the same file, with closed membership, at `http://localhost:7709`, owned by the key whose
