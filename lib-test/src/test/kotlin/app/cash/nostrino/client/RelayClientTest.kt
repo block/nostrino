@@ -19,9 +19,13 @@ package app.cash.nostrino.client
 
 import app.cash.nostrino.crypto.SecKeyGenerator
 import app.cash.nostrino.message.relay.AuthChallenge
+import app.cash.nostrino.message.relay.CommandResult
+import app.cash.nostrino.message.relay.EndOfStoredEvents
+import app.cash.nostrino.message.relay.EventMessage
 import app.cash.nostrino.model.ArbEventContent.arbReaction
 import app.cash.nostrino.model.ArbEventContent.arbTextNote
 import app.cash.nostrino.model.ArbEventContent.arbUserMetaData
+import app.cash.nostrino.model.ArbTags.arbGroupTag
 import app.cash.nostrino.model.ArbTags.arbHashTag
 import app.cash.nostrino.model.EncryptedDm
 import app.cash.nostrino.model.Event
@@ -37,9 +41,15 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.set
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 class RelayClientTest : StringSpec({
 
@@ -256,6 +266,38 @@ class RelayClientTest : StringSpec({
         }
         expectNoEvents()
       }
+
+      stop()
+    }
+  }
+
+  "can consume events by single-letter tag until a time" {
+    val sec = SecKeyGenerator().generate()
+    val group = arbGroupTag.next()
+    val now = Instant.now()
+    val earlierInGroup = arbTextNote.next().copy(tags = listOf(group))
+    val laterInGroup = arbTextNote.next().copy(tags = listOf(group))
+    val laterOutsideGroup = arbTextNote.next()
+
+    with(RelayClient("ws://localhost:7707")) {
+      start()
+      send(earlierInGroup.sign(sec, now.minusSeconds(60)))
+      send(laterInGroup.sign(sec, now))
+      send(laterOutsideGroup.sign(sec, now.minusSeconds(45)))
+      relayMessages.filterIsInstance<CommandResult>().take(3).collect()
+      val subscription = subscribe(
+        Filter(
+          authors = setOf(sec.pubKey.key.hex()),
+          until = now.minusSeconds(30),
+          tags = mapOf('h' to setOf(group.groupId)),
+        )
+      )
+
+      relayMessages
+        .takeWhile { it != EndOfStoredEvents(subscription.id) }
+        .filterIsInstance<EventMessage>()
+        .map { it.event.content() }
+        .toList() shouldBe listOf(earlierInGroup)
 
       stop()
     }

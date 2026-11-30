@@ -25,6 +25,9 @@ import kotlin.time.Duration.Companion.hours
 /**
  * A subscription filter, as defined in
  * [nip-01](https://github.com/nostr-protocol/nips/blob/master/01.md#from-client-to-relay-sending-events-and-creating-subscriptions).
+ *
+ * [tags] filters on any single-letter tag, serialised as `#x`; `P` and `p` differ. A key clashing with a set [eTags],
+ * [pTags] or [tTags] is rejected. Reading `#e`, `#p` and `#t` fills those fields, not [tags].
  */
 data class Filter(
   val ids: Set<String>? = null,
@@ -37,8 +40,17 @@ data class Filter(
   val pTags: Set<String>? = null,
   @Json(name = "#t")
   val tTags: Set<String>? = null,
-  val limit: Int? = null
+  val limit: Int? = null,
+  val until: Instant? = null,
+  @Transient
+  val tags: Map<Char, Set<String>> = emptyMap(),
 ) {
+
+  init {
+    mapOf('e' to eTags, 'p' to pTags, 't' to tTags).forEach { (name, values) ->
+      require(values == null || name !in tags) { "Filter sets #$name twice" }
+    }
+  }
 
   /** Add additional author public keys to this filter */
   fun plusAuthors(vararg authors: PubKey) = copy(

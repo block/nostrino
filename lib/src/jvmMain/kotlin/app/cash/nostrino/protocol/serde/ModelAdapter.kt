@@ -16,10 +16,16 @@
 
 package app.cash.nostrino.protocol.serde
 
+import app.cash.nostrino.model.Filter
 import app.cash.nostrino.model.Tag
 import app.cash.nostrino.model.TextNote
 import com.squareup.moshi.FromJson
+import com.squareup.moshi.JsonAdapter
+import com.squareup.moshi.JsonReader
+import com.squareup.moshi.JsonWriter
 import com.squareup.moshi.ToJson
+
+private val tagKey = Regex("#[^ept]")
 
 class ModelAdapter {
 
@@ -34,4 +40,24 @@ class ModelAdapter {
 
   @ToJson
   fun tagToJson(tag: Tag) = tag.toJsonList()
+
+  @FromJson
+  fun filterFromJson(reader: JsonReader, delegate: JsonAdapter<Filter>): Filter =
+    (reader.readJsonValue() as Map<*, *>).entries
+      .partition { (key, _) -> key is String && key.matches(tagKey) }
+      .let { (tags, fields) ->
+        delegate.fromJsonValue(fields.associate { it.toPair() })!!.copy(
+          tags = tags.associate { (key, values) ->
+            (key as String)[1] to (values as List<*>).map { it as String }.toSet()
+          }
+        )
+      }
+
+  @ToJson
+  fun filterToJson(writer: JsonWriter, filter: Filter, delegate: JsonAdapter<Filter>) {
+    writer.jsonValue(
+      (delegate.toJsonValue(filter) as Map<*, *>) +
+        filter.tags.entries.associate { (name, values) -> "#$name" to values.toList() }
+    )
+  }
 }

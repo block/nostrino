@@ -38,7 +38,9 @@ import app.cash.nostrino.model.ArbTags.arbRelaysTag
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.choose
+import io.kotest.property.arbitrary.element
 import io.kotest.property.arbitrary.flatMap
+import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.list
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.orNull
@@ -133,15 +135,30 @@ object ArbEventContent {
   }
 
   val arbFilter: Arb<Filter> by lazy {
+    val arbOtherTagName = Arb.element((('a'..'z') + ('A'..'Z')).filterNot { it in "ept" })
     Arb.bind(
       Arb.set(arbEventId).orNull(),
       arbInstantSeconds.orNull(),
+      arbInstantSeconds.orNull(),
       Arb.set(arbPubKey.map { it.key.hex() }).orNull(),
-    ) { ids, since, authors ->
+      Arb.set(Arb.int(0..65535)).orNull(),
+      Arb.set(arbEventId).orNull(),
+      Arb.set(arbPubKey.map { it.key.hex() }).orNull(),
+      Arb.set(arbVanillaString).orNull(),
+      Arb.map(arbOtherTagName, Arb.set(arbVanillaString, 1..3), minSize = 0, maxSize = 4),
+      Arb.int(1..500).orNull(),
+    ) { ids, since, until, authors, kinds, eTags, pTags, tTags, tags, limit ->
       Filter(
         ids = ids,
         since = since,
         authors = authors,
+        kinds = kinds,
+        eTags = eTags,
+        pTags = pTags,
+        tTags = tTags,
+        limit = limit,
+        until = until,
+        tags = tags,
       )
     }
   }
