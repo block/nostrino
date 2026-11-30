@@ -3,6 +3,8 @@
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-11-30
+
 ### Added
 * `BuzzClient` takes a NIP-OA `authTag`, sent as `x-auth-tag`, so a relay with closed membership admits a non-member key on a member's behalf. Its constructor's binary signature changes, so recompile callers. It throws `IllegalArgumentException` for a tag that is not a NIP-OA `auth` tag by another key, or not a valid HTTP header value (Jem Mawson)
 
