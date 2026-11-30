@@ -26,9 +26,8 @@ import kotlin.time.Duration.Companion.hours
  * A subscription filter, as defined in
  * [nip-01](https://github.com/nostr-protocol/nips/blob/master/01.md#from-client-to-relay-sending-events-and-creating-subscriptions).
  *
- * [tags] filters on any single-letter tag, serialised as `#x`. Its keys are case-sensitive, so `P` and `p` are
- * different tags. A key may not clash with [eTags], [pTags] or [tTags] when that field is set. When read from JSON,
- * `#e`, `#p` and `#t` populate those fields rather than [tags].
+ * [tags] filters on any single-letter tag, serialised as `#x`; `P` and `p` differ. A key clashing with a set [eTags],
+ * [pTags] or [tTags] is rejected. Reading `#e`, `#p` and `#t` fills those fields, not [tags].
  */
 data class Filter(
   val ids: Set<String>? = null,
