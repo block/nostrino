@@ -74,6 +74,11 @@ data class Event(
         nonce = tags.filterIsInstance<NonceTag>().firstOrNull()?.nonce,
         tags = tags,
       )
+      RelayAuth.kind -> RelayAuth(
+        relay = tags.filterIsInstance<RelayTag>().first().url,
+        challenge = tags.filterIsInstance<ChallengeTag>().first().challenge,
+        tags = tags,
+      )
       ZapRequest.kind -> {
         val relays = tags.filterIsInstance<RelaysTag>().first().relays
         val amount = tags.filterIsInstance<AmountTag>().firstOrNull()?.amount

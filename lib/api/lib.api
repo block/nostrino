@@ -31,6 +31,15 @@ public abstract class app/cash/nostrino/client/Relay {
 	public abstract fun unsubscribe (Lapp/cash/nostrino/client/Subscription;)V
 }
 
+public abstract interface class app/cash/nostrino/client/RelayAuthenticator {
+	public static final field Companion Lapp/cash/nostrino/client/RelayAuthenticator$Companion;
+	public abstract fun respond (Ljava/lang/String;Ljava/lang/String;)Lapp/cash/nostrino/model/Event;
+}
+
+public final class app/cash/nostrino/client/RelayAuthenticator$Companion {
+	public final fun of (Lapp/cash/nostrino/crypto/SecKey;)Lapp/cash/nostrino/client/RelayAuthenticator;
+}
+
 public final class app/cash/nostrino/client/RelayClient : app/cash/nostrino/client/Relay, app/cash/nostrino/client/ConnectionStateListener {
 	public static final field Companion Lapp/cash/nostrino/client/RelayClient$Companion;
 	public fun <init> (Ljava/lang/String;Lokhttp3/OkHttpClient;)V
@@ -301,6 +310,17 @@ public final class app/cash/nostrino/message/NostrMessageAdapter$Companion {
 	public final fun getMoshi ()Lcom/squareup/moshi/Moshi;
 }
 
+public final class app/cash/nostrino/message/client/AuthResponse {
+	public fun <init> (Lapp/cash/nostrino/model/Event;)V
+	public final fun component1 ()Lapp/cash/nostrino/model/Event;
+	public final fun copy (Lapp/cash/nostrino/model/Event;)Lapp/cash/nostrino/message/client/AuthResponse;
+	public static synthetic fun copy$default (Lapp/cash/nostrino/message/client/AuthResponse;Lapp/cash/nostrino/model/Event;ILjava/lang/Object;)Lapp/cash/nostrino/message/client/AuthResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lapp/cash/nostrino/model/Event;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class app/cash/nostrino/message/relay/AuthChallenge : app/cash/nostrino/message/relay/RelayMessage {
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -420,6 +440,18 @@ public final class app/cash/nostrino/model/Bolt11Tag : app/cash/nostrino/model/T
 	public static synthetic fun copy$default (Lapp/cash/nostrino/model/Bolt11Tag;Ljava/lang/String;ILjava/lang/Object;)Lapp/cash/nostrino/model/Bolt11Tag;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBolt11 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toJsonList ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class app/cash/nostrino/model/ChallengeTag : app/cash/nostrino/model/Tag {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapp/cash/nostrino/model/ChallengeTag;
+	public static synthetic fun copy$default (Lapp/cash/nostrino/model/ChallengeTag;Ljava/lang/String;ILjava/lang/Object;)Lapp/cash/nostrino/model/ChallengeTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChallenge ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toJsonList ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
@@ -805,6 +837,48 @@ public final class app/cash/nostrino/model/Reaction$Companion {
 	public final fun from (Ljava/lang/String;Lokio/ByteString;Lapp/cash/nostrino/crypto/PubKey;Ljava/util/List;)Lapp/cash/nostrino/model/Reaction;
 }
 
+public final class app/cash/nostrino/model/RelayAuth : app/cash/nostrino/model/EventContent {
+	public static final field Companion Lapp/cash/nostrino/model/RelayAuth$Companion;
+	public static final field kind I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun asZapRequest ()Lapp/cash/nostrino/model/ZapRequest;
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lapp/cash/nostrino/model/RelayAuth;
+	public static synthetic fun copy$default (Lapp/cash/nostrino/model/RelayAuth;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lapp/cash/nostrino/model/RelayAuth;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChallenge ()Ljava/lang/String;
+	public fun getKind ()I
+	public final fun getRelay ()Ljava/lang/String;
+	public fun getTags ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun sign (Lapp/cash/nostrino/crypto/SecKey;)Lapp/cash/nostrino/model/Event;
+	public fun sign (Lapp/cash/nostrino/crypto/SecKey;Ljava/time/Instant;)Lapp/cash/nostrino/model/Event;
+	public fun toJsonString ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class app/cash/nostrino/model/RelayAuth$Companion {
+	public final fun sign (Lapp/cash/nostrino/crypto/SecKey;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;)Lapp/cash/nostrino/model/Event;
+	public static synthetic fun sign$default (Lapp/cash/nostrino/model/RelayAuth$Companion;Lapp/cash/nostrino/crypto/SecKey;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)Lapp/cash/nostrino/model/Event;
+	public final fun verify (Lapp/cash/nostrino/model/Event;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;)Z
+	public static synthetic fun verify$default (Lapp/cash/nostrino/model/RelayAuth$Companion;Lapp/cash/nostrino/model/Event;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)Z
+}
+
+public final class app/cash/nostrino/model/RelayTag : app/cash/nostrino/model/Tag {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapp/cash/nostrino/model/RelayTag;
+	public static synthetic fun copy$default (Lapp/cash/nostrino/model/RelayTag;Ljava/lang/String;ILjava/lang/Object;)Lapp/cash/nostrino/model/RelayTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toJsonList ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class app/cash/nostrino/model/RelaysTag : app/cash/nostrino/model/Tag {
 	public fun <init> (Ljava/util/List;)V
 	public final fun component1 ()Ljava/util/List;
@@ -991,6 +1065,12 @@ public final class app/cash/nostrino/model/ZapRequest : app/cash/nostrino/model/
 }
 
 public final class app/cash/nostrino/model/ZapRequest$Companion {
+}
+
+public final class app/cash/nostrino/protocol/serde/ClientMessageAdapter {
+	public fun <init> ()V
+	public final fun authResponseFromJson (Lcom/squareup/moshi/JsonReader;Lcom/squareup/moshi/JsonAdapter;)Lapp/cash/nostrino/message/client/AuthResponse;
+	public final fun authResponseToJson (Lapp/cash/nostrino/message/client/AuthResponse;)Ljava/util/List;
 }
 
 public final class app/cash/nostrino/protocol/serde/ClientMessageType : java/lang/Enum {

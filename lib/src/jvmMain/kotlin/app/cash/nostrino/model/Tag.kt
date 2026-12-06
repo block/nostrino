@@ -43,6 +43,8 @@ sealed interface Tag {
         "method" -> MethodTag(value)
         "payload" -> PayloadTag(value.decodeHex())
         "nonce" -> NonceTag(value)
+        "relay" -> RelayTag(value)
+        "challenge" -> ChallengeTag(value)
         "description" -> {
           val event = Event.fromJson(value)
           require(event != null) { "Invalid tag format: $strings" }
@@ -111,6 +113,16 @@ data class PayloadTag(val sha256: ByteString) : Tag {
 /** A value that makes an otherwise identical event distinct. */
 data class NonceTag(val nonce: String) : Tag {
   override fun toJsonList() = listOf("nonce", nonce)
+}
+
+/** The URL of the relay a [RelayAuth] authenticates to, as defined in nip-42. */
+data class RelayTag(val url: String) : Tag {
+  override fun toJsonList() = listOf("relay", url)
+}
+
+/** The relay's challenge a [RelayAuth] answers, as defined in nip-42. */
+data class ChallengeTag(val challenge: String) : Tag {
+  override fun toJsonList() = listOf("challenge", challenge)
 }
 
 data class ZapReceiptDescriptionTag(val description: Event) : Tag {

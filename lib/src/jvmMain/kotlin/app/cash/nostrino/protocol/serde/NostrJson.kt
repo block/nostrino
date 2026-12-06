@@ -22,6 +22,7 @@ import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 object NostrJson {
   val moshi: Moshi = Moshi.Builder()
     .add(RelayMessageAdapter())
+    .add(ClientMessageAdapter())
     .add(ModelAdapter())
     .add(PrimitiveAdapter())
     .addLast(KotlinJsonAdapterFactory())

@@ -27,6 +27,7 @@ import io.kotest.property.arbitrary.element
 import io.kotest.property.arbitrary.list
 import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.map
+import io.kotest.property.arbitrary.string
 
 object ArbTags {
 
@@ -41,6 +42,8 @@ object ArbTags {
   val arbMethodTag: Arb<MethodTag> by lazy { Arb.element("GET", "POST", "PUT", "DELETE").map(::MethodTag) }
   val arbPayloadTag: Arb<PayloadTag> by lazy { arbByteString32.map(::PayloadTag) }
   val arbNonceTag: Arb<NonceTag> by lazy { arbUUID.map { NonceTag(it.toString()) } }
+  val arbRelayTag: Arb<RelayTag> by lazy { arbVanillaString.map { RelayTag("wss://${it.replace(" ", "")}.example") } }
+  val arbChallengeTag: Arb<ChallengeTag> by lazy { Arb.string().map(::ChallengeTag) }
   val arbTag: Arb<Tag> by lazy {
     Arb.choice(
       arbEventTag,
@@ -54,6 +57,8 @@ object ArbTags {
       arbMethodTag,
       arbPayloadTag,
       arbNonceTag,
+      arbRelayTag,
+      arbChallengeTag,
     )
   }
 

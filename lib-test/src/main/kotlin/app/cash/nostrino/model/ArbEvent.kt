@@ -20,6 +20,7 @@ package app.cash.nostrino.model
 import app.cash.nostrino.ArbPrimitive
 import app.cash.nostrino.ArbPrimitive.arbByteString32
 import app.cash.nostrino.ArbPrimitive.arbUUID
+import app.cash.nostrino.message.client.AuthResponse
 import app.cash.nostrino.message.relay.AuthChallenge
 import app.cash.nostrino.message.relay.CommandResult
 import app.cash.nostrino.message.relay.EndOfStoredEvents
@@ -50,6 +51,7 @@ object ArbEvent {
       ArbEventContent.arbZapRequest,
       ArbEventContent.arbGroupChatMessage,
       ArbEventContent.arbHttpAuth,
+      ArbEventContent.arbRelayAuth,
     )
   }
 
@@ -94,6 +96,8 @@ object ArbEvent {
     Arb.bind(arbSubscriptionId, arbEvent) { subscriptionId, event ->
       EventMessage(subscriptionId, event)
     }
+
+  val arbAuthResponse: Arb<AuthResponse> by lazy { arbEvent.map(::AuthResponse) }
 
   val arbRelayMessage = Arb.choice(
     arbEndOfStoredEvents,
