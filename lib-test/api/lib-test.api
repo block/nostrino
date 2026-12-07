@@ -18,6 +18,7 @@ public final class app/cash/nostrino/crypto/ArbKeys {
 public final class app/cash/nostrino/model/ArbEvent {
 	public static final field INSTANCE Lapp/cash/nostrino/model/ArbEvent;
 	public final fun getArbAuthChallenge ()Lio/kotest/property/Arb;
+	public final fun getArbAuthResponse ()Lio/kotest/property/Arb;
 	public final fun getArbCommandResult ()Lio/kotest/property/Arb;
 	public final fun getArbEndOfStoredEvents ()Lio/kotest/property/Arb;
 	public final fun getArbEvent ()Lio/kotest/property/Arb;
@@ -40,6 +41,7 @@ public final class app/cash/nostrino/model/ArbEventContent {
 	public final fun getArbGroupChatMessage ()Lio/kotest/property/Arb;
 	public final fun getArbHttpAuth ()Lio/kotest/property/Arb;
 	public final fun getArbReaction ()Lio/kotest/property/Arb;
+	public final fun getArbRelayAuth ()Lio/kotest/property/Arb;
 	public final fun getArbTextNote ()Lio/kotest/property/Arb;
 	public final fun getArbUserMetaData ()Lio/kotest/property/Arb;
 	public final fun getArbZapReceipt ()Lio/kotest/property/Arb;
@@ -49,6 +51,7 @@ public final class app/cash/nostrino/model/ArbEventContent {
 public final class app/cash/nostrino/model/ArbTags {
 	public static final field INSTANCE Lapp/cash/nostrino/model/ArbTags;
 	public final fun getArbAmountTag ()Lio/kotest/property/Arb;
+	public final fun getArbChallengeTag ()Lio/kotest/property/Arb;
 	public final fun getArbEventTag ()Lio/kotest/property/Arb;
 	public final fun getArbGroupTag ()Lio/kotest/property/Arb;
 	public final fun getArbHashTag ()Lio/kotest/property/Arb;
@@ -57,6 +60,7 @@ public final class app/cash/nostrino/model/ArbTags {
 	public final fun getArbNonceTag ()Lio/kotest/property/Arb;
 	public final fun getArbPayloadTag ()Lio/kotest/property/Arb;
 	public final fun getArbPubKeyTag ()Lio/kotest/property/Arb;
+	public final fun getArbRelayTag ()Lio/kotest/property/Arb;
 	public final fun getArbRelaysTag ()Lio/kotest/property/Arb;
 	public final fun getArbTag ()Lio/kotest/property/Arb;
 	public final fun getArbUrlTag ()Lio/kotest/property/Arb;

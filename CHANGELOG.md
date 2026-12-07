@@ -7,10 +7,14 @@
 * `AuthChallenge` and `SubscriptionClosed` relay messages, for NIP-42 `AUTH` and NIP-01 `CLOSED`, and `ClientMessageType.AUTH` (Jem Mawson)
 * `CommandResult.prefix` and `SubscriptionClosed.prefix` parse the machine-readable prefix of the relay's reason, such as `auth-required` or `rate-limited` (Jem Mawson)
 * `Filter.tags` filters on any single-letter tag (`#h`, `#d`, `#P`), serialised as `#x`. A key clashing with a set `eTags`, `pTags` or `tTags` throws `IllegalArgumentException` (Jem Mawson)
+* `RelayAuth` signs and verifies NIP-42 kind 22242 events. `RelayAuth.verify` checks the kind, the `relay` and `challenge` tags, the id, the signature, and that the event was created within 10 minutes of now (Jem Mawson)
+* `AuthResponse` is the client's NIP-42 `["AUTH", event]` message (Jem Mawson)
+* `RelayAuthenticator` answers a relay's challenge with a signed event, or `null` to decline. `RelayAuthenticator.of(secKey)` signs every challenge with one key (Jem Mawson)
 * `Filter.until` requests only events up to a time. `Filter`'s constructor and `copy` gain `until` and `tags` last, so recompile callers (Jem Mawson)
 
 ### Fixed
 * `RelayClient` no longer drops its connection when a relay sends `AUTH`, `CLOSED` or a message type Nostrino does not know. Unknown types are logged and skipped (Jem Mawson)
+* `Event.validSignature` returns `false`, rather than throwing, for a malformed signature or public key (Jem Mawson)
 
 ## [0.0.12] - 2026-11-30
 

@@ -35,6 +35,8 @@ import app.cash.nostrino.model.ArbTags.arbUrlTag
 import app.cash.nostrino.model.ArbTags.arbLnUrlTag
 import app.cash.nostrino.model.ArbTags.arbPubKeyTag
 import app.cash.nostrino.model.ArbTags.arbRelaysTag
+import app.cash.nostrino.model.ArbTags.arbChallengeTag
+import app.cash.nostrino.model.ArbTags.arbRelayTag
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.choose
@@ -93,6 +95,10 @@ object ArbEventContent {
       arbPayloadTag.orNull(),
       arbNonceTag.orNull(),
     ) { url, method, payload, nonce -> HttpAuth(url.url, method.method, payload?.sha256, nonce?.nonce) }
+  }
+
+  val arbRelayAuth: Arb<RelayAuth> by lazy {
+    Arb.bind(arbRelayTag, arbChallengeTag) { relay, challenge -> RelayAuth(relay.url, challenge.challenge) }
   }
 
   val arbUserMetaData: Arb<UserMetaData> by lazy {

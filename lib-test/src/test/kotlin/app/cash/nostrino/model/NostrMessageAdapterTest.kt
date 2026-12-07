@@ -16,6 +16,7 @@
 
 package app.cash.nostrino.model
 
+import app.cash.nostrino.message.client.AuthResponse
 import app.cash.nostrino.message.relay.AuthChallenge
 import app.cash.nostrino.message.relay.CommandResult
 import app.cash.nostrino.message.relay.EndOfStoredEvents
@@ -25,6 +26,7 @@ import app.cash.nostrino.message.relay.MachinePrefix
 import app.cash.nostrino.message.relay.RelayMessage
 import app.cash.nostrino.message.relay.SubscriptionClosed
 import app.cash.nostrino.model.ArbEvent.arbAuthChallenge
+import app.cash.nostrino.model.ArbEvent.arbAuthResponse
 import app.cash.nostrino.model.ArbEvent.arbCommandResult
 import app.cash.nostrino.model.ArbEvent.arbEndOfStoredEvents
 import app.cash.nostrino.model.ArbEvent.arbEvent
@@ -79,6 +81,15 @@ class NostrMessageAdapterTest : StringSpec({
     checkAll(arbAuthChallenge) {
       val json = adapter.toJson(it)
       json shouldStartWith """["AUTH","""
+      adapter.fromJson(json) shouldBe it
+    }
+  }
+
+  "can serde auth responses" {
+    val adapter = moshi.adapter(AuthResponse::class.java)
+    checkAll(arbAuthResponse) {
+      val json = adapter.toJson(it)
+      json shouldBe """["AUTH",${it.event.toJson()}]"""
       adapter.fromJson(json) shouldBe it
     }
   }
