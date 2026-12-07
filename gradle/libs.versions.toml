@@ -14,7 +14,7 @@ okHttp = "5.0.0-alpha.11"
 okIo = "3.4.0"
 secureRandom = "0.3.1"
 slf4j = "2.0.20"
-versionCatalogUpdateGradlePlugin = "0.8.1"
+versionCatalogUpdateGradlePlugin = "1.1.2"
 versionsGradlePlugin = "0.47.0"
 
 [libraries]
