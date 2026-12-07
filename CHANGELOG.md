@@ -14,6 +14,7 @@
 
 ### Fixed
 * `RelayClient` no longer drops its connection when a relay sends `AUTH`, `CLOSED` or a message type Nostrino does not know. Unknown types are logged and skipped (Jem Mawson)
+* `Event.validSignature` is `false`, rather than throwing `Secp256k1Exception`, for a signature that is not 64 bytes or a public key that is not 32 bytes on the curve (Jem Mawson)
 
 ## [0.0.12] - 2026-11-30
 

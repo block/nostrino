@@ -17,10 +17,12 @@
 package app.cash.nostrino.model
 
 import app.cash.nostrino.ArbPrimitive.arbInstantSeconds
+import app.cash.nostrino.ArbPrimitive.arbVanillaString
 import app.cash.nostrino.client.RelayAuthenticator
 import app.cash.nostrino.crypto.ArbKeys.arbSecKey
 import app.cash.nostrino.model.ArbTags.arbChallengeTag
 import app.cash.nostrino.model.ArbTags.arbRelayTag
+import app.cash.nostrino.protocol.serde.NostrJson.moshi
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -29,6 +31,8 @@ import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.next
 import io.kotest.property.checkAll
+import okio.ByteString
+import okio.ByteString.Companion.encodeUtf8
 import java.time.Instant
 
 class RelayAuthTest : StringSpec({
@@ -121,6 +125,25 @@ class RelayAuthTest : StringSpec({
     val challenge = arbChallenge.next()
     val event = RelayAuth.sign(arbSecKey.next(), relay, challenge)
     RelayAuth.verify(event.copy(createdAt = event.createdAt.plusSeconds(1)), relay, challenge) shouldBe false
+  }
+
+  "rejects an event whose signature is not 64 bytes" {
+    val relay = arbRelayUrl.next()
+    val challenge = arbChallenge.next()
+    val event = RelayAuth.sign(arbSecKey.next(), relay, challenge)
+    RelayAuth.verify(event.copy(sig = event.sig.substring(0, 63)), relay, challenge) shouldBe false
+  }
+
+  "rejects an event whose pubkey is not a point on the curve" {
+    val relay = arbRelayUrl.next()
+    val challenge = arbVanillaString.next()
+    val event = RelayAuth.sign(arbSecKey.next(), relay, challenge)
+    val offCurve = ByteString.of(*ByteArray(32))
+    val preimage = moshi.adapter(List::class.java)
+      .toJson(listOf(0, offCurve.hex(), event.createdAt.epochSecond, event.kind, event.tags, event.content))
+    val forged = event.copy(id = preimage.encodeUtf8().sha256(), pubKey = offCurve)
+    forged.validId shouldBe true
+    RelayAuth.verify(forged, relay, challenge) shouldBe false
   }
 
   "an authenticator for a key answers each challenge with an event that key signed" {

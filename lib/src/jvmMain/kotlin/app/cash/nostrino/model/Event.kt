@@ -22,6 +22,7 @@ import app.cash.nostrino.protocol.serde.CanonicalJson
 import app.cash.nostrino.protocol.serde.NostrJson.moshi
 import com.squareup.moshi.Json
 import fr.acinq.secp256k1.Secp256k1
+import fr.acinq.secp256k1.Secp256k1Exception
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import java.time.Instant
@@ -41,10 +42,15 @@ data class Event(
 ) {
 
   /**
-   * Valid is `true` if the event has a valid signature.
+   * Valid is `true` if the event has a valid signature. A malformed signature or public key is invalid, not an error.
    */
   val validSignature: Boolean by lazy {
-    Secp256k1.verifySchnorr(sig.toByteArray(), id.toByteArray(), pubKey.toByteArray())
+    sig.size == 64 && pubKey.size == 32 &&
+      try {
+        Secp256k1.verifySchnorr(sig.toByteArray(), id.toByteArray(), pubKey.toByteArray())
+      } catch (_: Secp256k1Exception) {
+        false
+      }
   }
 
   /**
