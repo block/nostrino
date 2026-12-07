@@ -48,8 +48,8 @@ data class RelayAuth(
     ): Event = RelayAuth(relayUrl, challenge).sign(secKey, at)
 
     /**
-     * `true` if [event] is a validly signed [RelayAuth] for exactly [relayUrl] and [challenge], created within 10 minutes
-     * of [now]. The authenticated key is the event's `pubKey`.
+     * `true` if [event] is a validly signed [RelayAuth] for exactly [relayUrl] and [challenge], created within 10
+     * minutes of [now]. The authenticated key is the event's `pubKey`.
      */
     fun verify(
       event: Event,

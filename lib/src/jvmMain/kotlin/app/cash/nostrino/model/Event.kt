@@ -45,12 +45,11 @@ data class Event(
    * Valid is `true` if the event has a valid signature. A malformed signature or public key is invalid, not an error.
    */
   val validSignature: Boolean by lazy {
-    sig.size == 64 && pubKey.size == 32 &&
-      try {
-        Secp256k1.verifySchnorr(sig.toByteArray(), id.toByteArray(), pubKey.toByteArray())
-      } catch (_: Secp256k1Exception) {
-        false
-      }
+    try {
+      Secp256k1.verifySchnorr(sig.toByteArray(), id.toByteArray(), pubKey.toByteArray())
+    } catch (_: Secp256k1Exception) {
+      false
+    }
   }
 
   /**

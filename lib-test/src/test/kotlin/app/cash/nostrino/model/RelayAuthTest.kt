@@ -72,7 +72,12 @@ class RelayAuthTest : StringSpec({
   }
 
   "rejects an event of another kind" {
-    checkAll(arbSecKey, arbRelayUrl, arbChallenge, Arb.int(0..65535).filter { it != 22242 }) { sec, relay, challenge, kind ->
+    checkAll(
+      arbSecKey,
+      arbRelayUrl,
+      arbChallenge,
+      Arb.int(0..65535).filter { it != 22242 },
+    ) { sec, relay, challenge, kind ->
       val at = Instant.now()
       val event = Event.sign(sec, kind, RelayAuth(relay, challenge).tags.map { it.toJsonList() }, "", at)
       RelayAuth.verify(event, relay, challenge, at) shouldBe false
@@ -134,16 +139,17 @@ class RelayAuthTest : StringSpec({
     RelayAuth.verify(event.copy(sig = event.sig.substring(0, 63)), relay, challenge) shouldBe false
   }
 
-  "rejects an event whose pubkey is not a point on the curve" {
+  "rejects an event whose pubkey is not 32 bytes on the curve" {
     val relay = arbRelayUrl.next()
     val challenge = arbVanillaString.next()
     val event = RelayAuth.sign(arbSecKey.next(), relay, challenge)
-    val offCurve = ByteString.of(*ByteArray(32))
-    val preimage = moshi.adapter(List::class.java)
-      .toJson(listOf(0, offCurve.hex(), event.createdAt.epochSecond, event.kind, event.tags, event.content))
-    val forged = event.copy(id = preimage.encodeUtf8().sha256(), pubKey = offCurve)
-    forged.validId shouldBe true
-    RelayAuth.verify(forged, relay, challenge) shouldBe false
+    listOf(ByteString.of(*ByteArray(32)), event.pubKey.substring(0, 31)).forEach { pubKey ->
+      val preimage = moshi.adapter(List::class.java)
+        .toJson(listOf(0, pubKey.hex(), event.createdAt.epochSecond, event.kind, event.tags, event.content))
+      val forged = event.copy(id = preimage.encodeUtf8().sha256(), pubKey = pubKey)
+      forged.validId shouldBe true
+      RelayAuth.verify(forged, relay, challenge) shouldBe false
+    }
   }
 
   "an authenticator for a key answers each challenge with an event that key signed" {
