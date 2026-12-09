@@ -82,15 +82,14 @@ class BuzzClient(
       .apply { authTag?.let { header("x-auth-tag", it) } }
       .post(body.toRequestBody("application/json".toMediaType()))
       .build()
-    val (acknowledgement, reason) = httpClient.newCall(request).execute().use { response ->
+    httpClient.newCall(request).execute().use { response ->
       val reason = response.peekBody(MAX_REASON_BYTES).string()
       if (!response.isSuccessful) throw IOException("Buzz relay returned HTTP ${response.code}: $reason")
       val acknowledgement = runCatching { acknowledgementAdapter.fromJson(response.body.source()) }
         .getOrElse { throw IOException("Buzz relay returned a malformed acknowledgement.", it) }
-      acknowledgement to reason
-    }
-    if (acknowledgement?.get("accepted") != true || acknowledgement["event_id"] != message.id.hex()) {
-      throw IOException("Buzz relay did not acknowledge event ${message.id.hex()}: $reason")
+      if (acknowledgement?.get("accepted") != true || acknowledgement["event_id"] != message.id.hex()) {
+        throw IOException("Buzz relay did not acknowledge event ${message.id.hex()}: $reason")
+      }
     }
     return message
   }

@@ -151,7 +151,7 @@ class BuzzClientTest : StringSpec({
     shouldThrow<IOException> { BuzzClient(arbSecKey.next()).post(channel, arbVanillaString.next()) }
   }
 
-  "a relay response that does not acknowledge the post is cut to 1 KiB in the failure" {
+  "a failure to acknowledge a post quotes at most 1 KiB of the response" {
     val response = """{"accepted":false,"message":"${"x".repeat(100_000)}"}"""
     val relay = OkHttpClient.Builder()
       .addInterceptor { chain ->
@@ -166,7 +166,9 @@ class BuzzClientTest : StringSpec({
       .build()
     val channel = BuzzChannel(eventsUrl, arbUUID.next().toString())
 
-    val failure = shouldThrow<IOException> { BuzzClient(arbSecKey.next(), relay).post(channel, arbVanillaString.next()) }
+    val failure = shouldThrow<IOException> {
+      BuzzClient(arbSecKey.next(), relay).post(channel, arbVanillaString.next())
+    }
 
     failure.message.shouldNotBeNull() shouldEndWith ": ${response.take(1024)}"
   }
