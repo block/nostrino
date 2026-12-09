@@ -13,6 +13,7 @@
 * `Filter.until` requests only events up to a time. `Filter`'s constructor and `copy` gain `until` and `tags` last, so recompile callers (Jem Mawson)
 
 ### Fixed
+* `BuzzClient.post` quotes at most 1 KiB of the relay's response when it does not acknowledge a post (Jem Mawson)
 * `RelayClient` no longer drops its connection when a relay sends `AUTH`, `CLOSED` or a message type Nostrino does not know. Unknown types are logged and skipped (Jem Mawson)
 * `Event.validSignature` returns `false`, rather than throwing, for a malformed signature or public key (Jem Mawson)
 

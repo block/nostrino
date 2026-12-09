@@ -28,6 +28,7 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldMatch
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary
@@ -37,8 +38,11 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import java.io.IOException
@@ -145,6 +149,28 @@ class BuzzClientTest : StringSpec({
     val channel = createChannel(relayOwner, "open", closedRelay)
 
     shouldThrow<IOException> { BuzzClient(arbSecKey.next()).post(channel, arbVanillaString.next()) }
+  }
+
+  "a failure to acknowledge a post quotes at most 1 KiB of the response" {
+    val response = """{"accepted":false,"message":"${"x".repeat(100_000)}"}"""
+    val relay = OkHttpClient.Builder()
+      .addInterceptor { chain ->
+        Response.Builder()
+          .request(chain.request())
+          .protocol(Protocol.HTTP_1_1)
+          .code(200)
+          .message("OK")
+          .body(response.toResponseBody("application/json".toMediaType()))
+          .build()
+      }
+      .build()
+    val channel = BuzzChannel(eventsUrl, arbUUID.next().toString())
+
+    val failure = shouldThrow<IOException> {
+      BuzzClient(arbSecKey.next(), relay).post(channel, arbVanillaString.next())
+    }
+
+    failure.message.shouldNotBeNull() shouldEndWith ": ${response.take(1024)}"
   }
 
   "a post to a channel that does not exist fails" {
