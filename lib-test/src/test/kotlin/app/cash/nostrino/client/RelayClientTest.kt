@@ -17,6 +17,7 @@
 
 package app.cash.nostrino.client
 
+import app.cash.nostrino.crypto.ArbKeys.arbSecKey
 import app.cash.nostrino.crypto.SecKeyGenerator
 import app.cash.nostrino.message.relay.AuthChallenge
 import app.cash.nostrino.message.relay.CommandResult
@@ -31,6 +32,7 @@ import app.cash.nostrino.model.EncryptedDm
 import app.cash.nostrino.model.Event
 import app.cash.nostrino.model.EventDeletion
 import app.cash.nostrino.model.Filter
+import app.cash.nostrino.model.RelayAuth
 import app.cash.turbine.test
 import io.kotest.assertions.fail
 import io.kotest.core.spec.style.StringSpec
@@ -42,6 +44,7 @@ import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.set
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -49,7 +52,11 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.OkHttpClient
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import kotlin.time.Duration.Companion.seconds
 
 class RelayClientTest : StringSpec({
 
@@ -90,6 +97,82 @@ class RelayClientTest : StringSpec({
       }
       relayMessages.filterIsInstance<AuthChallenge>().first().challenge.shouldNotBeEmpty()
       connectionState.value shouldBe ConnectionState.Connected
+      authState.value shouldBe AuthState.Unauthenticated
+
+      stop()
+    }
+  }
+
+  "answers an AUTH challenge and holds subscriptions until the relay accepts the answer".config(timeout = 10.seconds) {
+    val sec = arbSecKey.next()
+    val release = CountDownLatch(1)
+    val answers = mutableListOf<Event>()
+    val authenticator = RelayAuthenticator { relayUrl, challenge ->
+      release.await()
+      RelayAuth.sign(sec, relayUrl, challenge).also { answers.add(it) }
+    }
+
+    with(RelayClient("ws://localhost:7710", authenticator = authenticator)) {
+      start()
+      authState.first { it == AuthState.Authenticating }
+      val subscription = subscribe(Filter.userNotes(sec.pubKey))
+      delay(200L)
+      release.countDown()
+
+      relayMessages
+        .filter { it is CommandResult || it == EndOfStoredEvents(subscription.id) }
+        .take(2)
+        .toList() shouldBe listOf(CommandResult(answers.single().id, true, ""), EndOfStoredEvents(subscription.id))
+      authState.value shouldBe AuthState.Authenticated
+
+      stop()
+    }
+  }
+
+  "keeps subscriptions held when the relay refuses the AUTH answer".config(timeout = 10.seconds) {
+    val sec = arbSecKey.next()
+
+    with(
+      RelayClient(
+        "ws://localhost:7710",
+        authenticator = RelayAuthenticator.of(sec),
+        authRelayUrl = "ws://relay.example.com",
+      )
+    ) {
+      start()
+      authState.first { it is AuthState.Failed } shouldBe
+        AuthState.Failed("restricted: authentication error: Invalid AUTH message")
+      val note = arbTextNote.next().sign(sec)
+      send(note)
+      relayMessages.first { it == CommandResult(note.id, true, "") }
+      val subscription = subscribe(Filter.userNotes(sec.pubKey))
+
+      withTimeoutOrNull(1_000L) { relayMessages.first { it == EndOfStoredEvents(subscription.id) } } shouldBe null
+      authState.value shouldBe AuthState.Failed("restricted: authentication error: Invalid AUTH message")
+
+      stop()
+    }
+  }
+
+  "signs for authRelayUrl and sends upgrade headers when connecting to another address".config(timeout = 10.seconds) {
+    val hosts = mutableListOf<String?>()
+    val client = OkHttpClient.Builder()
+      .addInterceptor { chain -> chain.proceed(chain.request().also { hosts.add(it.header("Host")) }) }
+      .build()
+
+    with(
+      RelayClient(
+        "ws://127.0.0.1:7710",
+        client,
+        authenticator = RelayAuthenticator.of(arbSecKey.next()),
+        authRelayUrl = "ws://localhost:7710",
+        upgradeRequest = { header("Host", "localhost:7710") },
+      )
+    ) {
+      start()
+
+      authState.first { it == AuthState.Authenticated || it is AuthState.Failed } shouldBe AuthState.Authenticated
+      hosts shouldBe listOf("localhost:7710")
 
       stop()
     }
