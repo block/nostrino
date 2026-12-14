@@ -21,10 +21,10 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.byte
 import io.kotest.property.arbitrary.element
-import io.kotest.property.arbitrary.instant
+import io.kotest.property.arbitrary.javaInstant
 import io.kotest.property.arbitrary.list
 import io.kotest.property.arbitrary.map
-import io.kotest.property.arbitrary.stringPattern
+import io.kotest.property.arbitrary.pattern
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import java.time.Instant
@@ -43,9 +43,9 @@ object ArbPrimitive {
   }
   val arbEmoji = Arb.element(emojis)
   val arbInstantSeconds: Arb<Instant> =
-    Arb.instant(Instant.EPOCH, Instant.now().plus(5000, ChronoUnit.DAYS))
+    Arb.javaInstant(Instant.EPOCH, Instant.now().plus(5000, ChronoUnit.DAYS))
       .map { it.truncatedTo(ChronoUnit.SECONDS) }
   val arbUUID = arbitrary { UUID.randomUUID() }
-  val arbVanillaString = Arb.stringPattern("[a-zA-Z0-9 ]+")
+  val arbVanillaString = Arb.pattern("[a-zA-Z0-9 ]+")
 
 }
