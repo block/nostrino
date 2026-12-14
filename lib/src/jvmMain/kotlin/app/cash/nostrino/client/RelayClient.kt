@@ -48,13 +48,15 @@ import app.cash.nostrino.message.relay.RelayMessage
 import app.cash.nostrino.message.relay.SubscriptionClosed
 import app.cash.nostrino.model.Event
 import app.cash.nostrino.model.Filter
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.WebSocket
 import okio.ByteString
 import java.util.Collections
 import java.util.concurrent.TimeUnit
+
+private val logger = KotlinLogging.logger {}
 
 /**
  * Provides comms to and from a single relay.
@@ -254,10 +256,6 @@ class RelayClient(
       logger.warn { "Unable to close socket cleanly. [relay=$url]" }
       socket?.cancel()
     }
-  }
-
-  companion object {
-    val logger = KotlinLogging.logger {}
   }
 }
 

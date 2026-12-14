@@ -28,10 +28,12 @@ import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.runBlocking
 import app.cash.nostrino.protocol.serde.NostrJson.moshi
 import app.cash.nostrino.message.relay.RelayMessage
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+
+private val logger = KotlinLogging.logger {}
 
 class RelayListener(
   private val label: String,
@@ -73,9 +75,5 @@ class RelayListener(
   override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
     logger.info { "Socket is closing. [relay=$label]" }
     connectionStateListener.update(Disconnecting)
-  }
-
-  companion object {
-    val logger = KotlinLogging.logger {}
   }
 }

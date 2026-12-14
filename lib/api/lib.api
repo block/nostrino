@@ -76,7 +76,6 @@ public final class app/cash/nostrino/client/RelayAuthenticator$Companion {
 }
 
 public final class app/cash/nostrino/client/RelayClient : app/cash/nostrino/client/Relay, app/cash/nostrino/client/ConnectionStateListener {
-	public static final field Companion Lapp/cash/nostrino/client/RelayClient$Companion;
 	public fun <init> (Ljava/lang/String;Lokhttp3/OkHttpClient;Lapp/cash/nostrino/client/RelayAuthenticator;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Ljava/lang/String;Lokhttp3/OkHttpClient;Lapp/cash/nostrino/client/RelayAuthenticator;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getAllEvents ()Lkotlinx/coroutines/flow/Flow;
@@ -91,12 +90,7 @@ public final class app/cash/nostrino/client/RelayClient : app/cash/nostrino/clie
 	public fun update (Lapp/cash/nostrino/client/ConnectionState;)V
 }
 
-public final class app/cash/nostrino/client/RelayClient$Companion {
-	public final fun getLogger ()Lmu/KLogger;
-}
-
 public final class app/cash/nostrino/client/RelayListener : okhttp3/WebSocketListener {
-	public static final field Companion Lapp/cash/nostrino/client/RelayListener$Companion;
 	public fun <init> (Ljava/lang/String;Lapp/cash/nostrino/client/ConnectionStateListener;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Ljava/lang/String;Lapp/cash/nostrino/client/ConnectionStateListener;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun messages ()Lkotlinx/coroutines/flow/Flow;
@@ -105,10 +99,6 @@ public final class app/cash/nostrino/client/RelayListener : okhttp3/WebSocketLis
 	public fun onFailure (Lokhttp3/WebSocket;Ljava/lang/Throwable;Lokhttp3/Response;)V
 	public fun onMessage (Lokhttp3/WebSocket;Ljava/lang/String;)V
 	public fun onOpen (Lokhttp3/WebSocket;Lokhttp3/Response;)V
-}
-
-public final class app/cash/nostrino/client/RelayListener$Companion {
-	public final fun getLogger ()Lmu/KLogger;
 }
 
 public final class app/cash/nostrino/client/RelaySet : app/cash/nostrino/client/Relay {
