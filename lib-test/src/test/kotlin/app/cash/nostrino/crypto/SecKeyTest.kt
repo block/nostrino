@@ -23,7 +23,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldMatch
 import io.kotest.property.Arb
-import io.kotest.property.arbitrary.stringPattern
+import io.kotest.property.arbitrary.pattern
 import io.kotest.property.checkAll
 import io.kotest.property.arbitrary.byte
 import io.kotest.property.arbitrary.byteArray
@@ -56,7 +56,7 @@ class SecKeyTest : StringSpec({
   }
 
   "will refuse to convert any other kind of bech32 encoded string" {
-    checkAll(Arb.stringPattern("[A-Za-z0-9]{4,12}")) { text ->
+    checkAll(Arb.pattern("[A-Za-z0-9]{4,12}")) { text ->
       val encoding = text.take(3).lowercase()
       val encoded = Bech32Serde.encodeBytes(encoding, text.toByteArray().toByteString(), Bech32Serde.Encoding.Bech32)
       shouldThrow<IllegalArgumentException> { SecKey.parse(encoded) }

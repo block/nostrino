@@ -111,8 +111,8 @@ class NostrMessageAdapterTest : StringSpec({
   "parses the machine-readable prefix of OK and CLOSED messages" {
     checkAll(Arb.enum<MachinePrefix>(), Arb.string()) { prefix, reason ->
       val message = "${prefix.code}: $reason"
-      CommandResult(arbCommandResult.next().eventId, false, message).prefix shouldBe prefix
-      SubscriptionClosed(arbSubscriptionId.next(), message).prefix shouldBe prefix
+      CommandResult(arbCommandResult.bind().eventId, false, message).prefix shouldBe prefix
+      SubscriptionClosed(arbSubscriptionId.bind(), message).prefix shouldBe prefix
     }
   }
 

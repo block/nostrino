@@ -2,7 +2,7 @@
 acinqSecp256 = "0.15.0"
 guava = "33.7.2-jre"
 junit = "5.14.5"
-kotest = "5.8.1"
+kotest = "6.2.7"
 kotlin = "2.4.21"
 kotlinBinaryCompatibilityPlugin = "0.18.2"
 kotlinCoroutines = "1.7.2"
@@ -34,7 +34,6 @@ okIo = { module = "com.squareup.okio:okio", version.ref = "okIo" }
 secureRandom = { module = "org.kotlincrypto:secure-random", version.ref = "secureRandom" }
 slf4jSimple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
 turbine = "app.cash.turbine:turbine:1.0.0"
-kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 [bundles]
 kotest = [

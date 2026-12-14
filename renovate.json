@@ -2,5 +2,13 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "dependencyDashboard": true,
-  "labels": ["renovate"]
+  "labels": ["renovate"],
+  "packageRules": [
+    {
+      "description": "JUnit 6 needs Java 17, and Nostrino's tests run on Java 11",
+      "matchPackageNames": ["org.junit.jupiter:*", "org.junit.platform:*"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
 }
