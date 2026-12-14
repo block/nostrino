@@ -13,6 +13,7 @@
 * `RelayAuthenticator` answers a relay's challenge with a signed event, or `null` to decline. `RelayAuthenticator.of(secKey)` signs every challenge with one key (Jem Mawson)
 * `RelayClient` answers NIP-42 `AUTH` challenges when given an `authenticator`, signing for `authRelayUrl` (default `url`), and holds new subscriptions until the relay accepts the answer. After an `auth-required` close it answers again and resubscribes, once per subscription. `authState` reports progress; `upgradeRequest` adds websocket upgrade headers such as `Host`. Without an `authenticator`, nothing changes. `RelayClient`'s and `RelayListener`'s constructors change, so recompile callers (Jem Mawson)
 * `Filter.until` requests only events up to a time. `Filter`'s constructor and `copy` gain `until` and `tags` last, so recompile callers (Jem Mawson)
+* `PubKey.isValidNpub` returns `true` only for a canonical npub: the `npub` prefix, a 32-byte key, a bech32 (not bech32m) checksum and all lowercase. It never throws (Jem Mawson)
 
 ### Changed
 * Built with Kotlin 2.4, so callers need Kotlin 2.3 or later. `EventContent.sign` and `EventContent.asZapRequest` are now JVM default methods (Jem Mawson)

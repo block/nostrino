@@ -18,6 +18,7 @@ package app.cash.nostrino.crypto
 
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
+import kotlin.jvm.JvmStatic
 
 /**
  * Nostr public key.
@@ -49,6 +50,19 @@ data class PubKey(val key: ByteString) : Key {
       require(hrp == "npub") { "Unsupported encoding hrp=$hrp" }
       return PubKey(key.toByteString())
     }
+
+    /**
+     * Whether [npub] is a nip-19 public key in canonical form: the `npub` prefix, a 32-byte key, a bech32 (not
+     * bech32m) checksum, and all lowercase. Never throws.
+     */
+    @JvmStatic
+    fun isValidNpub(npub: String): Boolean =
+      try {
+        val key = Bech32Serde.decodeBytes(npub).second.toByteString()
+        key.size == 32 && PubKey(key).npub == npub
+      } catch (_: IllegalArgumentException) {
+        false
+      }
 
     // Isolate head 8 and tail 8 of an npub
     private val shortBech32Regex = Regex("npub1([a-z\\d]{8})[a-z\\d]{42}([a-z\\d]{8})")

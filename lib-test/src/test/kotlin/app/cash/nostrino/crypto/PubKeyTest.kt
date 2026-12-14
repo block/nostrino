@@ -22,9 +22,13 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldMatch
 import io.kotest.property.Arb
+import io.kotest.property.arbitrary.element
+import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.pattern
+import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
+import okio.ByteString
 import okio.ByteString.Companion.toByteString
 
 class PubKeyTest : StringSpec({
@@ -67,8 +71,72 @@ class PubKeyTest : StringSpec({
       pub.hex() shouldBe pub.key.hex()
     }
   }
+
+  "is a valid npub when canonical" {
+    checkAll(arbPubKey) { pub ->
+      PubKey.isValidNpub(pub.npub) shouldBe true
+    }
+  }
+
+  "is not a valid npub when uppercase" {
+    checkAll(arbPubKey) { pub ->
+      PubKey.isValidNpub(pub.npub.uppercase()) shouldBe false
+    }
+  }
+
+  "is not a valid npub when mixed case" {
+    checkAll(arbPubKey) { pub ->
+      PubKey.isValidNpub("NPUB" + pub.npub.drop(4)) shouldBe false
+    }
+  }
+
+  "is not a valid npub with a bech32m checksum" {
+    checkAll(arbPubKey) { pub ->
+      PubKey.isValidNpub(npubOf(pub.key, Bech32Serde.Encoding.Bech32m)) shouldBe false
+    }
+  }
+
+  "is not a valid npub with a 31-byte key" {
+    checkAll(arbPubKey) { pub ->
+      PubKey.isValidNpub(npubOf(pub.key.substring(1))) shouldBe false
+    }
+  }
+
+  "is not a valid npub with a 33-byte key" {
+    checkAll(arbPubKey) { pub ->
+      PubKey.isValidNpub(npubOf((pub.key.toByteArray() + 0).toByteString())) shouldBe false
+    }
+  }
+
+  "is not a valid npub with another prefix" {
+    checkAll(arbPubKey, Arb.element("nsec", "note")) { pub, hrp ->
+      PubKey.isValidNpub(Bech32Serde.encodeBytes(hrp, pub.key, Bech32Serde.Encoding.Bech32)) shouldBe false
+    }
+  }
+
+  "is not a valid npub with a bad checksum" {
+    checkAll(arbPubKey, Arb.int(1..31)) { pub, shift ->
+      val last = bech32Alphabet[(bech32Alphabet.indexOf(pub.npub.last()) + shift) % bech32Alphabet.length]
+      PubKey.isValidNpub(pub.npub.dropLast(1) + last) shouldBe false
+    }
+  }
+
+  "is not a valid npub when empty" {
+    PubKey.isValidNpub("") shouldBe false
+  }
+
+  "is not a valid npub when garbage" {
+    checkAll(Arb.string()) { text ->
+      PubKey.isValidNpub(text) shouldBe false
+    }
+  }
 }) {
   companion object {
     val arbPubKey = arbSecKey.map { it.pubKey }
+
+    private const val bech32Alphabet = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+
+    private fun npubOf(key: ByteString, encoding: Bech32Serde.Encoding = Bech32Serde.Encoding.Bech32) =
+      Bech32Serde.encodeBytes("npub", key, encoding)
   }
 }
