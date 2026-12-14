@@ -3,9 +3,8 @@ acinqSecp256 = "0.15.0"
 guava = "33.7.2-jre"
 junit = "5.14.5"
 kotest = "5.8.1"
-# @pin
-kotlin = "1.9.23"
-kotlinBinaryCompatibilityPlugin = "0.13.2"
+kotlin = "2.4.21"
+kotlinBinaryCompatibilityPlugin = "0.18.2"
 kotlinCoroutines = "1.7.2"
 kotlinLogging = "3.0.5"
 mavenPublishGradlePlugin = "0.34.0"
@@ -26,7 +25,6 @@ junitApi = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "juni
 junitEngine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
 kotestAssertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 kotestJunitRunnerJvm = { module = "io.kotest:kotest-runner-junit5-jvm", version.ref = "kotest" }
-kotestKmmEngine = { module = "io.kotest:kotest-framework-engine", version.ref = "kotest" }
 kotestProperty = { module = "io.kotest:kotest-property", version.ref = "kotest" }
 kotlinLoggingJvm = { module = "io.github.microutils:kotlin-logging-jvm", version.ref = "kotlinLogging" }
 kotlinxCoroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinCoroutines" }
@@ -51,7 +49,6 @@ gradleDocker = "com.bmuschko.docker-remote-api:9.3.1"
 kotlinBinaryCompatibilityPlugin = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version.ref = "kotlinBinaryCompatibilityPlugin" }
 kotlinGradlePlugin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-kotestMultiplatform = { id = "io.kotest.multiplatform", version.ref = "kotest" }
 mavenPublishGradlePlugin = { id = "com.vanniktech.maven.publish.base", version.ref = "mavenPublishGradlePlugin" }
 versionCatalogUpdateGradlePlugin = { id = "nl.littlerobots.version-catalog-update", version.ref = "versionCatalogUpdateGradlePlugin" }
 versionsGradlePlugin = { id = "com.github.ben-manes.versions", version.ref = "versionsGradlePlugin" }
