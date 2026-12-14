@@ -2,14 +2,13 @@ import com.bmuschko.gradle.docker.tasks.container.DockerCreateContainer
 import com.bmuschko.gradle.docker.tasks.container.DockerStartContainer
 import com.bmuschko.gradle.docker.tasks.image.DockerBuildImage
 import com.bmuschko.gradle.docker.tasks.image.Dockerfile
-import org.jetbrains.dokka.gradle.DokkaTask
 import java.net.ServerSocket
-import java.net.URL
 
 plugins {
   id("java")
   id("kotlin")
   `java-library`
+  alias(libs.plugins.dokka)
   id("com.bmuschko.docker-remote-api") version "9.3.0"
 }
 
@@ -39,24 +38,17 @@ dependencies {
   testImplementation(libs.turbine)
   testRuntimeOnly(libs.slf4jSimple)
   testRuntimeOnly(libs.junitEngine)
-
-  apply(plugin = libs.plugins.dokka.get().pluginId)
 }
 
-tasks.withType<DokkaTask>().configureEach {
-  dokkaSourceSets {
-    named("main") {
-      moduleName.set("Nostrino Nostr SDK Testing Lib")
+dokka {
+  moduleName.set("Nostrino Nostr SDK Testing Lib")
+  dokkaSourceSets.main {
+    includes.from("module.md")
 
-      // Includes custom documentation
-      includes.from("module.md")
-
-      // Points source links to GitHub
-      sourceLink {
-        localDirectory.set(file("src/main/kotlin"))
-        remoteUrl.set(URL("https://github.com/cashapp/nostrino/tree/master/lib-test/src/main/kotlin"))
-        remoteLineSuffix.set("#L")
-      }
+    sourceLink {
+      localDirectory.set(file("src/main/kotlin"))
+      remoteUrl("https://github.com/cashapp/nostrino/tree/master/lib-test/src/main/kotlin")
+      remoteLineSuffix.set("#L")
     }
   }
 }

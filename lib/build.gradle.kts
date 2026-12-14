@@ -3,6 +3,7 @@ import com.vanniktech.maven.publish.KotlinMultiplatform
 
 plugins {
   alias(libs.plugins.kotlinMultiplatform)
+  alias(libs.plugins.dokka)
 }
 
 kotlin {
@@ -37,7 +38,6 @@ kotlin {
         implementation(libs.moshi)
         implementation(libs.kotlinLoggingJvm)
         implementation(libs.guava)
-        apply(plugin = libs.plugins.dokka.get().pluginId)
       }
     }
   }
@@ -47,7 +47,7 @@ kotlin {
 mavenPublishing {
   configure(
     KotlinMultiplatform(
-      javadocJar = JavadocJar.Dokka("dokkaHtml"),
+      javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml"),
     )
   )
   pomFromGradleProperties()

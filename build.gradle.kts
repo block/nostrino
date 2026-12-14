@@ -10,7 +10,7 @@ plugins {
   alias(libs.plugins.mavenPublishGradlePlugin) apply false
   alias(libs.plugins.versionsGradlePlugin)
   alias(libs.plugins.versionCatalogUpdateGradlePlugin)
-  alias(libs.plugins.dokka)
+  alias(libs.plugins.dokka) apply false
 }
 
 repositories {
