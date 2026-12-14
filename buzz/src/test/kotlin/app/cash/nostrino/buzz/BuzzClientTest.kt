@@ -18,6 +18,7 @@ package app.cash.nostrino.buzz
 
 import app.cash.nostrino.ArbPrimitive.arbUUID
 import app.cash.nostrino.ArbPrimitive.arbVanillaString
+import app.cash.nostrino.crypto.ArbKeys.arbPubKey
 import app.cash.nostrino.crypto.ArbKeys.arbSecKey
 import app.cash.nostrino.crypto.SecKey
 import app.cash.nostrino.model.Event
@@ -79,6 +80,37 @@ class BuzzClientTest : StringSpec({
 
     val first = client.post(channel, text, at)
     val retry = client.post(channel, text, at)
+
+    retry.id shouldBe first.id
+    messagesIn(channel, sec) shouldContainExactly listOf(first)
+  }
+
+  "a post tags each mentioned person by hex public key, which the relay stores" {
+    val sec = arbSecKey.next()
+    val mentions = listOf(arbPubKey.next(), arbPubKey.next())
+    val channel = createChannel(sec, "open")
+
+    val posted = BuzzClient(sec).post(channel, arbVanillaString.next(), mentions, arbRecentSecond.next())
+
+    posted.tags shouldBe listOf(
+      listOf("h", channel.channelId),
+      listOf("p", mentions[0].hex()),
+      listOf("p", mentions[1].hex()),
+    )
+    posted.id shouldBe nip01Id(posted)
+    messagesIn(channel, sec) shouldContainExactly listOf(posted)
+  }
+
+  "a retry with the same mentions re-sends the same message, which the relay stores once" {
+    val sec = arbSecKey.next()
+    val text = arbVanillaString.next()
+    val at = arbRecentSecond.next()
+    val mentions = listOf(arbPubKey.next(), arbPubKey.next())
+    val channel = createChannel(sec, "open")
+    val client = BuzzClient(sec)
+
+    val first = client.post(channel, text, mentions, at)
+    val retry = client.post(channel, text, mentions, at)
 
     retry.id shouldBe first.id
     messagesIn(channel, sec) shouldContainExactly listOf(first)

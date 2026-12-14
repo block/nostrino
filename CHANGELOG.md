@@ -4,6 +4,7 @@
 ## [Unreleased]
 
 ### Added
+* `BuzzClient.post` takes `mentions`, people to notify, each sent as a `p` tag (Jem Mawson)
 * `AuthChallenge` and `SubscriptionClosed` relay messages, for NIP-42 `AUTH` and NIP-01 `CLOSED`, and `ClientMessageType.AUTH` (Jem Mawson)
 * `CommandResult.prefix` and `SubscriptionClosed.prefix` parse the machine-readable prefix of the relay's reason, such as `auth-required` or `rate-limited` (Jem Mawson)
 * `Filter.tags` filters on any single-letter tag (`#h`, `#d`, `#P`), serialised as `#x`. A key clashing with a set `eTags`, `pTags` or `tTags` throws `IllegalArgumentException` (Jem Mawson)
