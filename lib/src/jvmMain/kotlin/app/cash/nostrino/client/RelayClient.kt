@@ -59,14 +59,14 @@ import java.util.concurrent.TimeUnit
 /**
  * Provides comms to and from a single relay.
  *
- * With an [authenticator], the client answers the relay's NIP-42 `AUTH` challenges, signing for [authRelayUrl], and
- * holds new subscriptions until the relay accepts the answer. When the relay closes a subscription as `auth-required`,
- * the client answers the latest challenge again and resubscribes, once per subscription. [upgradeRequest] adds to the
- * websocket upgrade request, such as a `Host` header when [url] is an internal address for a public relay.
+ * With an [authenticator], answers the relay's NIP-42 `AUTH` challenges, signing for [authRelayUrl], and holds new
+ * subscriptions until the relay accepts the answer. After an `auth-required` close, answers the latest challenge again
+ * and resubscribes, once per subscription. [upgradeRequest] customises the websocket upgrade request, such as a `Host`
+ * header when [url] is an internal address for a public relay.
  *
- * Whoever answers at [url] receives an answer that authenticates at [authRelayUrl]. Set [authRelayUrl] to a different
- * relay only when the connection to [url] proves the peer is that relay, such as `wss://` with a certificate only the
- * relay holds, or a mesh that authenticates the peer.
+ * Whoever answers at [url] receives an answer valid at [authRelayUrl]. Set them apart only when the connection to [url]
+ * proves the peer is that relay, such as `wss://` with a certificate only that relay holds, or a mesh that
+ * authenticates the peer.
  */
 class RelayClient(
   private val url: String,
