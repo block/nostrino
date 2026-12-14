@@ -17,6 +17,7 @@
 ### Changed
 * Built with Kotlin 2.4, so callers need Kotlin 2.3 or later. `EventContent.sign` and `EventContent.asZapRequest` are now JVM default methods (Jem Mawson)
 * `nostr-sdk-test` depends on Kotest 6.2.7, so its `Arb` generators need Kotest 6 (Jem Mawson)
+* Depends on kotlinx-coroutines 1.11.0 (Jem Mawson)
 
 ### Removed
 * `RelayClient.logger` and `RelayListener.logger`, which exposed the logging library's `KLogger` type. Nostrino now logs through `io.github.oshai:kotlin-logging-jvm` (Jem Mawson)
