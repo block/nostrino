@@ -16,10 +16,13 @@
 
 package app.cash.nostrino.buzz
 
+import app.cash.nostrino.crypto.PubKey
 import app.cash.nostrino.crypto.SecKey
 import app.cash.nostrino.model.Event
 import app.cash.nostrino.model.GroupChatMessage
+import app.cash.nostrino.model.GroupTag
 import app.cash.nostrino.model.HttpAuth
+import app.cash.nostrino.model.PubKeyTag
 import app.cash.nostrino.protocol.serde.NostrJson.moshi
 import com.squareup.moshi.JsonAdapter
 import okhttp3.Headers.Companion.headersOf
@@ -59,16 +62,32 @@ class BuzzClient(
   }
 
   /**
+   * Post [text] to [channel] as created at [at], mentioning nobody. See the `post` overload that takes mentions.
+   */
+  fun post(channel: BuzzChannel, text: String, at: Instant = Instant.now()): Event =
+    post(channel, text, emptyList(), at)
+
+  /**
    * Post [text] to [channel] as created at [at], and return the posted event once the relay has acknowledged it.
    * Throws [IOException] if the request fails or the relay does not acknowledge the event. A refusal's message carries
    * the relay's reason.
    *
-   * The event's id derives only from [text], [channel] and [at] (to the second), so a retry with the same values
-   * re-sends an event with the same id, which the relay stores once, rather than posting a second message. Buzz rejects an
-   * event whose [at] is more than 15 minutes from the relay's clock.
+   * Each of [mentions] gets a `p` tag, which is how Buzz notifies a person. Writing `@name` in [text] only shows the
+   * name.
+   *
+   * The event's id derives only from [text], [channel], [mentions] and [at] (to the second), so a retry with the same
+   * values re-sends an event with the same id, which the relay stores once, rather than posting a second message. Buzz
+   * rejects an event whose [at] is more than 15 minutes from the relay's clock.
    */
-  fun post(channel: BuzzChannel, text: String, at: Instant = Instant.now()): Event {
-    val message = GroupChatMessage(text, channel.channelId).sign(sec, at)
+  @JvmOverloads
+  fun post(
+    channel: BuzzChannel,
+    text: String,
+    mentions: List<PubKey>,
+    at: Instant = Instant.now(),
+  ): Event {
+    val tags = listOf(GroupTag(channel.channelId)) + mentions.map(::PubKeyTag)
+    val message = GroupChatMessage(text, channel.channelId, tags).sign(sec, at)
     val body = message.toJson()
     val auth = HttpAuth(
       url = channel.eventsUrl.toString(),
