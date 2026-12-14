@@ -1,3 +1,4 @@
+import com.github.benmanes.gradle.versions.updates.resolutionstrategy.ComponentSelectionWithCurrent
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
@@ -85,11 +86,13 @@ subprojects {
     revision = "release"
     resolutionStrategy {
       componentSelection {
-        all {
-          if (isNonStable(candidate.version) && !isNonStable(currentVersion)) {
-            reject("Release candidate")
+        all(
+          Action<ComponentSelectionWithCurrent> {
+            if (isNonStable(candidate.version) && !isNonStable(currentVersion)) {
+              reject("Release candidate")
+            }
           }
-        }
+        )
       }
     }
   }
@@ -108,11 +111,13 @@ tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
   revision = "release"
   resolutionStrategy {
     componentSelection {
-      all {
-        if (isNonStable(candidate.version) && !isNonStable(currentVersion)) {
-          reject("Release candidate")
+      all(
+        Action<ComponentSelectionWithCurrent> {
+          if (isNonStable(candidate.version) && !isNonStable(currentVersion)) {
+            reject("Release candidate")
+          }
         }
-      }
+      )
     }
   }
 }
