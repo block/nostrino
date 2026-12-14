@@ -1,2 +1,5 @@
+[info]
+relay_url = "ws://localhost:7710"
+
 [authorization]
 nip42_auth = true

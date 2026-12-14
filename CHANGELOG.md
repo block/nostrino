@@ -11,6 +11,7 @@
 * `RelayAuth` signs and verifies NIP-42 kind 22242 events. `RelayAuth.verify` checks the kind, the `relay` and `challenge` tags, the id, the signature, and that the event was created within 10 minutes of now (Jem Mawson)
 * `AuthResponse` is the client's NIP-42 `["AUTH", event]` message (Jem Mawson)
 * `RelayAuthenticator` answers a relay's challenge with a signed event, or `null` to decline. `RelayAuthenticator.of(secKey)` signs every challenge with one key (Jem Mawson)
+* `RelayClient` answers NIP-42 `AUTH` challenges when given an `authenticator`, signing for `authRelayUrl` (default `url`), and holds new subscriptions until the relay accepts the answer. After an `auth-required` close it answers again and resubscribes, once per subscription. `authState` reports progress; `upgradeRequest` adds websocket upgrade headers such as `Host`. Without an `authenticator`, nothing changes. `RelayClient`'s and `RelayListener`'s constructors change, so recompile callers (Jem Mawson)
 * `Filter.until` requests only events up to a time. `Filter`'s constructor and `copy` gain `until` and `tags` last, so recompile callers (Jem Mawson)
 
 ### Changed

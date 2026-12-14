@@ -35,7 +35,8 @@ import okhttp3.WebSocketListener
 
 class RelayListener(
   private val label: String,
-  private val connectionStateListener: ConnectionStateListener
+  private val connectionStateListener: ConnectionStateListener,
+  private val onMessage: (RelayMessage) -> Unit = {},
 ) : WebSocketListener() {
 
   private val messages = MutableSharedFlow<RelayMessage>(replay = 1024)
@@ -52,8 +53,10 @@ class RelayListener(
   override fun onMessage(webSocket: WebSocket, text: String) {
     logger.info { "Received $text. [relay=$label]" }
     runBlocking {
-      relayMessageAdapter.fromJson(text)?.let { messages.emit(it) }
-        ?: logger.warn { "Unable to handle relay message: $text. [relay=$label]" }
+      relayMessageAdapter.fromJson(text)?.let {
+        messages.emit(it)
+        onMessage(it)
+      } ?: logger.warn { "Unable to handle relay message: $text. [relay=$label]" }
     }
   }
 
