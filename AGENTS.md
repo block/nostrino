@@ -87,7 +87,6 @@ nostrino/
 │   └── src/
 │       ├── main/kotlin/        # BuzzClient and BuzzChannel
 │       └── test/kotlin/        # Tests against the Buzz relay in Docker
-├── buildSrc/              # Build configuration
 └── gradle/                # Gradle wrapper and version catalog
     └── libs.versions.toml # Dependency versions
 ```
