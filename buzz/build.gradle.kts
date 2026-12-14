@@ -1,11 +1,10 @@
-import org.jetbrains.dokka.gradle.DokkaTask
-import java.net.URL
 import java.security.SecureRandom
 
 plugins {
   id("java")
   id("kotlin")
   `java-library`
+  alias(libs.plugins.dokka)
 }
 
 kotlin {
@@ -24,20 +23,16 @@ dependencies {
   testImplementation(libs.kotestProperty)
   testRuntimeOnly(libs.slf4jSimple)
   testRuntimeOnly(libs.junitEngine)
-
-  apply(plugin = libs.plugins.dokka.get().pluginId)
 }
 
-tasks.withType<DokkaTask>().configureEach {
-  dokkaSourceSets {
-    named("main") {
-      moduleName.set("Nostrino Buzz Client")
-      includes.from("module.md")
-      sourceLink {
-        localDirectory.set(file("src/main/kotlin"))
-        remoteUrl.set(URL("https://github.com/cashapp/nostrino/tree/master/buzz/src/main/kotlin"))
-        remoteLineSuffix.set("#L")
-      }
+dokka {
+  moduleName.set("Nostrino Buzz Client")
+  dokkaSourceSets.main {
+    includes.from("module.md")
+    sourceLink {
+      localDirectory.set(file("src/main/kotlin"))
+      remoteUrl("https://github.com/cashapp/nostrino/tree/master/buzz/src/main/kotlin")
+      remoteLineSuffix.set("#L")
     }
   }
 }

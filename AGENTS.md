@@ -68,7 +68,7 @@ bin/gradle dependencyUpdates -Drevision=release
 bin/gradle versionCatalogUpdate
 
 # Generate API documentation
-bin/gradle dokkaHtml
+bin/gradle dokkaGenerate
 ```
 
 ## Project Structure
