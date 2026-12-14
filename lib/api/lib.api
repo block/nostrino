@@ -559,11 +559,11 @@ public final class app/cash/nostrino/model/Event$Companion {
 
 public abstract interface class app/cash/nostrino/model/EventContent {
 	public static final field Companion Lapp/cash/nostrino/model/EventContent$Companion;
-	public abstract fun asZapRequest ()Lapp/cash/nostrino/model/ZapRequest;
+	public fun asZapRequest ()Lapp/cash/nostrino/model/ZapRequest;
 	public abstract fun getKind ()I
 	public abstract fun getTags ()Ljava/util/List;
-	public abstract fun sign (Lapp/cash/nostrino/crypto/SecKey;)Lapp/cash/nostrino/model/Event;
-	public abstract fun sign (Lapp/cash/nostrino/crypto/SecKey;Ljava/time/Instant;)Lapp/cash/nostrino/model/Event;
+	public fun sign (Lapp/cash/nostrino/crypto/SecKey;)Lapp/cash/nostrino/model/Event;
+	public fun sign (Lapp/cash/nostrino/crypto/SecKey;Ljava/time/Instant;)Lapp/cash/nostrino/model/Event;
 	public abstract fun toJsonString ()Ljava/lang/String;
 }
 

@@ -3,7 +3,6 @@ import com.vanniktech.maven.publish.KotlinMultiplatform
 
 plugins {
   alias(libs.plugins.kotlinMultiplatform)
-  alias(libs.plugins.kotestMultiplatform)
 }
 
 kotlin {
@@ -15,12 +14,8 @@ kotlin {
   iosSimulatorArm64()
   linuxX64()
 
-  targets.all {
-    compilations.all {
-      kotlinOptions {
-        freeCompilerArgs += listOf("-Xexpect-actual-classes")
-      }
-    }
+  compilerOptions {
+    freeCompilerArgs.add("-Xexpect-actual-classes")
   }
 
   sourceSets {

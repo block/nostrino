@@ -12,6 +12,9 @@
 * `RelayAuthenticator` answers a relay's challenge with a signed event, or `null` to decline. `RelayAuthenticator.of(secKey)` signs every challenge with one key (Jem Mawson)
 * `Filter.until` requests only events up to a time. `Filter`'s constructor and `copy` gain `until` and `tags` last, so recompile callers (Jem Mawson)
 
+### Changed
+* Built with Kotlin 2.4, so callers need Kotlin 2.3 or later. `EventContent.sign` and `EventContent.asZapRequest` are now JVM default methods (Jem Mawson)
+
 ### Fixed
 * `BuzzClient.post` quotes at most 1 KiB of the relay's response when it does not acknowledge a post (Jem Mawson)
 * `RelayClient` no longer drops its connection when a relay sends `AUTH`, `CLOSED` or a message type Nostrino does not know. Unknown types are logged and skipped (Jem Mawson)
