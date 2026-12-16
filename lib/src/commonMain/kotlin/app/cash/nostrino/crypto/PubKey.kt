@@ -44,10 +44,12 @@ data class PubKey(val key: ByteString) : Key {
   override fun hex(): String = key.hex()
 
   companion object {
-    /** Create pub key from nip-19 bech32 encoded string */
+    /** Create pub key from nip-19 bech32 encoded string of a 32-byte key with a bech32 (not bech32m) checksum */
     fun parse(bech32: String): PubKey {
-      val (hrp, key) = Bech32Serde.decodeBytes(bech32, false)
+      val (hrp, key, encoding) = Bech32Serde.decodeBytes(bech32, false)
       require(hrp == "npub") { "Unsupported encoding hrp=$hrp" }
+      require(encoding == Bech32Serde.Encoding.Bech32) { "Unsupported checksum encoding=$encoding" }
+      require(key.size == 32) { "Unsupported key length=${key.size}" }
       return PubKey(key.toByteString())
     }
 
@@ -58,8 +60,7 @@ data class PubKey(val key: ByteString) : Key {
     @JvmStatic
     fun isValidNpub(npub: String): Boolean =
       try {
-        val key = Bech32Serde.decodeBytes(npub).second.toByteString()
-        key.size == 32 && PubKey(key).npub == npub
+        parse(npub).npub == npub
       } catch (_: IllegalArgumentException) {
         false
       }

@@ -60,6 +60,27 @@ class PubKeyTest : StringSpec({
     }
   }
 
+  "will refuse to parse a bech32m checksum" {
+    checkAll(arbPubKey) { pub ->
+      shouldThrow<IllegalArgumentException> { PubKey.parse(npubOf(pub.key, Bech32Serde.Encoding.Bech32m)) }
+        .message shouldBe "Unsupported checksum encoding=Bech32m"
+    }
+  }
+
+  "will refuse to parse a 31-byte key" {
+    checkAll(arbPubKey) { pub ->
+      shouldThrow<IllegalArgumentException> { PubKey.parse(npubOf(pub.key.substring(1))) }
+        .message shouldBe "Unsupported key length=31"
+    }
+  }
+
+  "will refuse to parse a 33-byte key" {
+    checkAll(arbPubKey) { pub ->
+      shouldThrow<IllegalArgumentException> { PubKey.parse(npubOf((pub.key.toByteArray() + 0).toByteString())) }
+        .message shouldBe "Unsupported key length=33"
+    }
+  }
+
   "will render a short form being head 8 (after npub1) & tail 8 with colon between" {
     checkAll(arbPubKey) { pub ->
       pub.shortForm shouldBe pub.npub.drop(5).take(8) + ":" + pub.npub.takeLast(8)
