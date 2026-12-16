@@ -284,10 +284,12 @@ public final class app/cash/nostrino/crypto/PubKey : app/cash/nostrino/crypto/Ke
 	public final fun getShortForm ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun hex ()Ljava/lang/String;
+	public static final fun isValidNpub (Ljava/lang/String;)Z
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class app/cash/nostrino/crypto/PubKey$Companion {
+	public final fun isValidNpub (Ljava/lang/String;)Z
 	public final fun parse (Ljava/lang/String;)Lapp/cash/nostrino/crypto/PubKey;
 }
 
