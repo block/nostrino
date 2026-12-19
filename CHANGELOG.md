@@ -25,6 +25,7 @@
 * `RelayClient.logger` and `RelayListener.logger`, which exposed the logging library's `KLogger` type. Nostrino now logs through `io.github.oshai:kotlin-logging-jvm` (Jem Mawson)
 
 ### Fixed
+* `Bech32Serde` decoding no longer puts the input in its checksum-failure message, so a malformed `nsec` doesn't end up in logs. The message gives the input's length instead (Jem Mawson)
 * `BuzzClient.post` quotes at most 1 KiB of the relay's response when it does not acknowledge a post (Jem Mawson)
 * `RelayClient` no longer drops its connection when a relay sends `AUTH`, `CLOSED` or a message type Nostrino does not know. Unknown types are logged and skipped (Jem Mawson)
 * `Event.validSignature` returns `false`, rather than throwing, for a malformed signature or public key (Jem Mawson)
