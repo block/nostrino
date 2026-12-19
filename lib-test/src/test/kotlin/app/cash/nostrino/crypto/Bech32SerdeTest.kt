@@ -20,6 +20,7 @@ import app.cash.nostrino.crypto.PubKeyTest.Companion.arbPubKey
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.element
@@ -52,6 +53,15 @@ class Bech32SerdeTest : StringSpec({
     checkAll(arbPubKey, Arb.int(5..62), Arb.element(invalidDataChars)) { pub, index, char ->
       val corrupted = pub.npub.replaceRange(index, index + 1, char.toString())
       shouldThrow<IllegalArgumentException> { Bech32Serde.decodeBytes(corrupted, noChecksum = true) }
+    }
+  }
+
+  "a checksum failure does not echo the data part" {
+    checkAll(arbPubKey, Arb.int(5..62)) { pub, index ->
+      val replacement = if (pub.npub[index] == 'q') "p" else "q"
+      val corrupted = pub.npub.replaceRange(index, index + 1, replacement)
+      val error = shouldThrow<IllegalArgumentException> { Bech32Serde.decodeBytes(corrupted) }
+      error.message.orEmpty() shouldNotContain corrupted
     }
   }
 

@@ -161,7 +161,7 @@ object Bech32Serde {
       val encoding = when (polymod(expand(hrp), data)) {
         Encoding.Bech32.constant -> Encoding.Bech32
         Encoding.Bech32m.constant -> Encoding.Bech32m
-        else -> throw IllegalArgumentException("invalid checksum for $bech32")
+        else -> throw IllegalArgumentException("invalid checksum for a ${bech32.length}-character bech32 string")
       }
       Triple(hrp, data.dropLast(6).toTypedArray(), encoding)
     }
