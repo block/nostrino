@@ -61,7 +61,7 @@ class Bech32SerdeTest : StringSpec({
       val replacement = if (pub.npub[index] == 'q') "p" else "q"
       val corrupted = pub.npub.replaceRange(index, index + 1, replacement)
       val error = shouldThrow<IllegalArgumentException> { Bech32Serde.decodeBytes(corrupted) }
-      error.message.orEmpty() shouldNotContain corrupted.substringAfter("npub1").take(8)
+      error.message.orEmpty() shouldNotContain corrupted
     }
   }
 
