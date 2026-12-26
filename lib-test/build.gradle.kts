@@ -9,7 +9,7 @@ plugins {
   id("kotlin")
   `java-library`
   alias(libs.plugins.dokka)
-  id("com.bmuschko.docker-remote-api") version "9.3.0"
+  id("com.bmuschko.docker-remote-api") version "10.0.0"
 }
 
 kotlin {
