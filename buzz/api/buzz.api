@@ -26,3 +26,19 @@ public final class app/cash/nostrino/buzz/BuzzClient {
 	public static synthetic fun post$default (Lapp/cash/nostrino/buzz/BuzzClient;Lapp/cash/nostrino/buzz/BuzzChannel;Ljava/lang/String;Ljava/util/List;Ljava/time/Instant;ILjava/lang/Object;)Lapp/cash/nostrino/model/Event;
 }
 
+public final class app/cash/nostrino/buzz/OwnerAttestation {
+	public static final field Companion Lapp/cash/nostrino/buzz/OwnerAttestation$Companion;
+	public synthetic fun <init> (Lapp/cash/nostrino/crypto/PubKey;Ljava/lang/String;Lokio/ByteString;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getConditions ()Ljava/lang/String;
+	public final fun getOwner ()Lapp/cash/nostrino/crypto/PubKey;
+	public final fun toJson ()Ljava/lang/String;
+}
+
+public final class app/cash/nostrino/buzz/OwnerAttestation$Companion {
+	public final fun create (Lapp/cash/nostrino/crypto/SecKey;Lapp/cash/nostrino/crypto/PubKey;Ljava/lang/String;)Lapp/cash/nostrino/buzz/OwnerAttestation;
+	public static synthetic fun create$default (Lapp/cash/nostrino/buzz/OwnerAttestation$Companion;Lapp/cash/nostrino/crypto/SecKey;Lapp/cash/nostrino/crypto/PubKey;Ljava/lang/String;ILjava/lang/Object;)Lapp/cash/nostrino/buzz/OwnerAttestation;
+	public final fun signingHash (Lapp/cash/nostrino/crypto/PubKey;Ljava/lang/String;)Lokio/ByteString;
+	public static synthetic fun signingHash$default (Lapp/cash/nostrino/buzz/OwnerAttestation$Companion;Lapp/cash/nostrino/crypto/PubKey;Ljava/lang/String;ILjava/lang/Object;)Lokio/ByteString;
+	public final fun verify (Ljava/lang/String;Lapp/cash/nostrino/crypto/PubKey;)Lapp/cash/nostrino/buzz/OwnerAttestation;
+}
+
