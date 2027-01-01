@@ -3,6 +3,8 @@
 
 ## [Unreleased]
 
+## [0.0.13] - 2027-01-02
+
 ### Added
 * `BuzzClient.post` takes `mentions`, people to notify, each sent as a `p` tag (Jem Mawson)
 * `AuthChallenge` and `SubscriptionClosed` relay messages, for NIP-42 `AUTH` and NIP-01 `CLOSED`, and `ClientMessageType.AUTH` (Jem Mawson)
