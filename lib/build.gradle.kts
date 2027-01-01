@@ -38,6 +38,7 @@ kotlin {
         implementation(libs.moshi)
         implementation(libs.kotlinLoggingJvm)
         implementation(libs.guava)
+        runtimeOnly(libs.slf4jApi)
       }
     }
   }
