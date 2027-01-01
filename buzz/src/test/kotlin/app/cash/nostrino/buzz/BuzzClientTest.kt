@@ -171,7 +171,9 @@ class BuzzClientTest : StringSpec({
     val agent = arbSecKey.next()
     val channel = createChannel(relayOwner, "open", closedRelay)
 
-    val posted = BuzzClient(agent, authTag = ownerAttestation(relayOwner, agent)).post(channel, arbVanillaString.next())
+    val authTag = OwnerAttestation.create(relayOwner, agent.pubKey).toJson()
+
+    val posted = BuzzClient(agent, authTag = authTag).post(channel, arbVanillaString.next())
 
     posted.pubKey shouldBe agent.pubKey.key
     messagesIn(channel, relayOwner, closedRelay) shouldContainExactly listOf(posted)
@@ -237,11 +239,6 @@ class BuzzClientTest : StringSpec({
     /** The event's id as nip-01 defines it: the hash of its serialised fields. */
     fun nip01Id(event: Event) = with(event) {
       canonical.toJson(listOf(0, pubKey.hex(), createdAt.epochSecond, kind, tags, content)).encodeUtf8().sha256()
-    }
-
-    fun ownerAttestation(owner: SecKey, agent: SecKey): String {
-      val sig = owner.sign("nostr:agent-auth:${agent.pubKey.hex()}:".encodeUtf8().sha256())
-      return canonical.toJson(listOf("auth", owner.pubKey.hex(), "", sig.hex()))
     }
 
     /** A new channel with [visibility], created by [sec], who becomes its first member. */

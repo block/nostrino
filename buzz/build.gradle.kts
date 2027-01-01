@@ -14,6 +14,7 @@ kotlin {
 dependencies {
   api(project(":lib"))
   api(libs.okHttp)
+  implementation(libs.acinqSecp256k1Jvm)
   implementation(libs.moshi)
   implementation(libs.okIo)
 

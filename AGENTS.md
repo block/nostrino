@@ -85,7 +85,7 @@ nostrino/
 │       └── test/kotlin/        # Integration tests
 ├── buzz/                  # Buzz-specific client (JVM)
 │   └── src/
-│       ├── main/kotlin/        # BuzzClient and BuzzChannel
+│       ├── main/kotlin/        # BuzzClient, BuzzChannel and OwnerAttestation
 │       └── test/kotlin/        # Tests against the Buzz relay in Docker
 └── gradle/                # Gradle wrapper and version catalog
     └── libs.versions.toml # Dependency versions
@@ -281,7 +281,7 @@ Testing utilities and integration tests. Contains:
 
 ### buzz/
 Client for [Buzz](https://github.com/block/buzz), published as `nostr-sdk-buzz`. Contains:
-- `BuzzClient` and `BuzzChannel`, for Buzz's HTTP API
+- `BuzzClient` and `BuzzChannel`, for Buzz's HTTP API, and `OwnerAttestation`, for NIP-OA
 - Tests against the Buzz relay stack in Docker
 - Buzz-specific behaviour belongs here, not in `lib`. Standard NIPs that Buzz uses (such as NIP-29 and NIP-98) stay in `lib`
 
