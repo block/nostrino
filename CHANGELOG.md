@@ -17,12 +17,15 @@
 * `Filter.until` requests only events up to a time. `Filter`'s constructor and `copy` gain `until` and `tags` last, so recompile callers (Jem Mawson)
 * `PubKey.isValidNpub` returns `true` only for a canonical npub: the `npub` prefix, a 32-byte key, a bech32 (not bech32m) checksum and all lowercase. It never throws (Jem Mawson)
 * `OwnerAttestation` in `nostr-sdk-buzz` creates and verifies NIP-OA `auth` tags, and gives the hash to sign for a key held elsewhere. It does not check an event against a tag's conditions (Jem Mawson)
+* `RelayTag` and `ChallengeTag`, for NIP-42. An exhaustive `when` over `Tag` needs both (Jem Mawson)
 
 ### Changed
 * Built with Kotlin 2.4, so callers need Kotlin 2.3 or later. `EventContent.sign` and `EventContent.asZapRequest` are now JVM default methods (Jem Mawson)
 * `nostr-sdk-test` depends on Kotest 6.2.7, so its `Arb` generators need Kotest 6 (Jem Mawson)
 * Depends on kotlinx-coroutines 1.11.0 (Jem Mawson)
 * `PubKey.parse`, and so `Key.parse` for an npub, throws `IllegalArgumentException` for a key that is not 32 bytes or has a bech32m checksum. It used to accept both (Jem Mawson)
+* `arbEvent`, `arbTag`, `arbRelayMessage` and `arbFilter` in `nostr-sdk-test` generate more variants (Jem Mawson)
+* kotlin-logging prints a startup line to stdout (Jem Mawson)
 
 ### Removed
 * `RelayClient.logger` and `RelayListener.logger`, which exposed the logging library's `KLogger` type. Nostrino now logs through `io.github.oshai:kotlin-logging-jvm` (Jem Mawson)
