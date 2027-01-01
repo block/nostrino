@@ -85,7 +85,7 @@ nostrino/
 │       └── test/kotlin/        # Integration tests
 ├── buzz/                  # Buzz-specific client (JVM)
 │   └── src/
-│       ├── main/kotlin/        # BuzzClient and BuzzChannel
+│       ├── main/kotlin/        # BuzzClient, BuzzChannel and OwnerAttestation
 │       └── test/kotlin/        # Tests against the Buzz relay in Docker
 └── gradle/                # Gradle wrapper and version catalog
     └── libs.versions.toml # Dependency versions

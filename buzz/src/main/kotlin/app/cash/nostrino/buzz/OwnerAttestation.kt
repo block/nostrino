@@ -71,7 +71,8 @@ class OwnerAttestation private constructor(
      * signed it for [agent]. Otherwise `null`. Never throws.
      *
      * A result alone does not authorise anything. The caller must also check each event against [conditions], or refuse
-     * a tag that has any. Tags are public, so a valid one does not prove that its sender holds [agent]'s key.
+     * a tag that has any. Tags are public, so a valid one does not prove that its sender holds [agent]'s key. Before
+     * trusting an event's tag, check that the event's id and signature are valid and that it has only one `auth` tag.
      */
     fun verify(tag: String, agent: PubKey): OwnerAttestation? =
       parse(tag)?.takeIf { agent.key.size == KEY_BYTES && it.owner != agent && it.isSignedFor(agent) }
